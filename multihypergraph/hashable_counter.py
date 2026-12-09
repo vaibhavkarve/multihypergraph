@@ -10,16 +10,19 @@ Reference link to various similar solutions:
 https://stackoverflow.com/questions/1151658/python-hashable-dicts
 """
 
-from typing import Tuple, Counter, TypeVar
+from collections import Counter
+from typing import TypeVar
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 class FrozenCounter(Counter[T]):
-    def __key(self) -> Tuple[Tuple[T, int], ...]:
-        return tuple((key, self[key]) for key in sorted(self))
-  
-    def __hash__(self) -> int: # type: ignore
+    def __key(self) -> tuple[tuple[T, int], ...]:
+        return tuple((key, self[key]) for key in sorted(self))  # ty: ignore[invalid-argument-type]
+
+    def __hash__(self) -> int:  # ty: ignore[invalid-implicit-return]
         if self.__key():
             return hash(self.__key())
+
 
 frozencounter = FrozenCounter

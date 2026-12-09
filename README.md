@@ -14,10 +14,22 @@ Check out the wikipedia entries for [Hypergraph](https://en.wikipedia.org/wiki/H
   
     pip install multihypergraph
 
+## Development
+
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management,
+[ruff](https://docs.astral.sh/ruff/) for linting and formatting, and
+[ty](https://docs.astral.sh/ty/) for type checking.
+
+    uv sync                  # create .venv with dev tools
+    uv run pytest            # run tests
+    uv run ruff check        # lint
+    uv run ruff format       # format
+    uv run ty check          # type check
+
 ## Features
   - Almost all the code is functional.
   - Mutability of data types is never used.
-  - All types are explicitly mentioned using static-typing (and checked courtesy `mypy`).
+  - All types are explicitly mentioned using static-typing (and checked courtesy `ty`).
   - The above mentioned feature makes it easier to reason mathematically about the code.
   - The emphasis is on mathematical understanding and soundness rather than algorithmic efficiency.
   - The top-level scripts are divided into `objects/` and `morphisms/` to emphasize the category-theoretic structure of multihypergraphs.
