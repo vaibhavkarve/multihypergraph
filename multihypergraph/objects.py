@@ -5,18 +5,17 @@
 Think of these as the "objects" for the category of looped-multi-hyper-graphs.
 """
 
-import itertools as it
-from collections import Counter as counter
-from typing import (List, FrozenSet, Dict, Iterator, Tuple, KeysView,
-                    Counter, NewType, Iterable, Union, Optional)
+from collections import Counter
+from collections.abc import Iterator, KeysView
+from typing import NewType
 
-from .hashable_counter import frozencounter, FrozenCounter
+from .hashable_counter import FrozenCounter, frozencounter
 
 # Define new types and type aliases.
-Vertex = NewType('Vertex', str)
-Edge = NewType('Edge', FrozenCounter[Vertex])
-Graph = NewType('Graph', str)
-VertexSet = FrozenSet[Vertex]
+Vertex = NewType("Vertex", str)
+Edge = NewType("Edge", FrozenCounter[Vertex])
+Graph = NewType("Graph", str)
+VertexSet = frozenset[Vertex]
 EdgeCounter = Counter[Edge]
 
 
@@ -26,8 +25,8 @@ def vertex(s: str) -> Vertex:
 
     By definition, a vertex is just a character (length one string).
     """
-    assert s not in ('', ' ', '~', ',', '|'), 'Vertex equals a reserved symbol.'
-    assert len(s) == 1, 'Vertex names must be strings of length one.'
+    assert s not in ("", " ", "~", ",", "|"), "Vertex equals a reserved symbol."
+    assert len(s) == 1, "Vertex names must be strings of length one."
     return Vertex(s)
 
 
@@ -39,7 +38,7 @@ def edge(s: str) -> Edge:
     Self-loops are edges.
     Collapsed edges are edges.
     """
-    assert s, 'Empty edges not allowed.'
+    assert s, "Empty edges not allowed."
     return Edge(frozencounter(map(vertex, s)))
 
 
@@ -55,13 +54,13 @@ def graph(expression: str) -> Graph:
     Isolated vertices with multiplicity are allowed.
     Empty edges are not allowed.
     """
-    edge_iter: Iterator[Edge] = map(edge, expression.split(','))
-    
+    edge_iter: Iterator[Edge] = map(edge, expression.split(","))
+
     edge_elements_iter: Iterator[Iterator[str]]
     edge_elements_iter = (edge_.elements() for edge_ in edge_iter)
-    
-    edge_strings: Iterator[str] = map(''.join, edge_elements_iter)
-    graph_string: str = ','.join(edge_strings)
+
+    edge_strings: Iterator[str] = map("".join, edge_elements_iter)
+    graph_string: str = ",".join(edge_strings)
     return Graph(graph_string)
 
 
@@ -70,7 +69,7 @@ def edges(g: Graph) -> EdgeCounter:
 
     Return edges as a frozencounter with edge-multiplicities as values.
     """
-    edge_iter: Iterator[Edge] = map(edge, g.split(','))
+    edge_iter: Iterator[Edge] = map(edge, g.split(","))
     return frozencounter(edge_iter)
 
 
