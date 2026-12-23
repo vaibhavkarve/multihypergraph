@@ -113,7 +113,7 @@ def morphism(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> Morph
 
 
 def generate_vertexmaps(
-    g: Graph, h: Graph | None = None, injective: bool | None = True
+    g: Graph, h: Graph | None = None, *, injective: bool = True
 ) -> Iterator[InjectiveVertexMap] | Iterator[VertexMap]:
     """Generate all (injective) vertexmaps from one graph to another.
 

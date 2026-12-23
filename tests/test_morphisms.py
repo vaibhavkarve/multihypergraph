@@ -3,6 +3,8 @@
 ### WIP
 
 
+import pytest
+
 from multihypergraph import morphisms as G
 
 
@@ -125,3 +127,8 @@ def test_isomorphism():
     assert G.isomorphism("ab", "xy,pq") == {}
     assert G.isomorphism("ab", "xy,yx") == {}
     assert G.isomorphism("ab", "xyz") == {}
+
+
+def test_injective_is_keyword_only():
+    with pytest.raises(TypeError, match="positional argument"):
+        G.generate_vertexmaps("ab,ab", "xy,yx", False)
