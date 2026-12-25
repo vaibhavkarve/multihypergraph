@@ -20,9 +20,8 @@ class FrozenCounter(Counter[T]):
     def __key(self) -> tuple[tuple[T, int], ...]:
         return tuple((key, self[key]) for key in sorted(self))  # ty: ignore[invalid-argument-type]
 
-    def __hash__(self) -> int:  # ty: ignore[invalid-implicit-return]
-        if self.__key():
-            return hash(self.__key())
+    def __hash__(self) -> int:
+        return hash(self.__key())
 
 
 frozencounter = FrozenCounter
