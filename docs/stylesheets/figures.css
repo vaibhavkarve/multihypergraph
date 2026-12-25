@@ -1,0 +1,117 @@
+/* Colours, text and layout of the figures that docs/assets/figures/generate.py draws.
+
+   Each colour is chosen separately for light and dark mode. test_docs.py checks that text
+   has a contrast of at least 4.5:1 with what it is on, and that every shape and line that
+   carries meaning has at least 3:1 (WCAG 2.2, level AA). */
+:root {
+  --fig-surface: #ffffff;
+  --fig-node: #f1f4f8;
+  --fig-ink: #1f2933;
+  --fig-muted: #52606d;
+  --fig-edge: #7b8794;
+  --fig-grid: #dde2e8;
+  --fig-blue: #1f69c4;
+  --fig-orange: #b8480a;
+  --fig-on: #ffffff;
+}
+
+[data-md-color-scheme="slate"] {
+  --fig-surface: #1e2129;
+  --fig-node: #2b303b;
+  --fig-ink: #eceff4;
+  --fig-muted: #b4bdca;
+  --fig-edge: #7f8a9a;
+  --fig-grid: #3a404d;
+  --fig-blue: #4a9bf0;
+  --fig-orange: #ea7436;
+  --fig-on: #12161c;
+}
+
+.md-typeset figure.fig {
+  background: var(--fig-surface);
+  border: 1px solid var(--fig-grid);
+  border-radius: 0.4rem;
+  display: block;
+  margin: 1.6em 0;
+  max-width: none;
+  padding: 1.4rem 1rem 1rem;
+  text-align: left;
+  width: auto;
+}
+
+.md-typeset figure.fig figcaption {
+  border-top: 1px solid var(--fig-grid);
+  color: var(--fig-muted);
+  font-size: 0.7rem;
+  font-style: normal;
+  line-height: 1.55;
+  margin: 1.2rem 0 0;
+  max-width: none;
+  padding-top: 0.7rem;
+}
+
+.md-typeset figure.fig figcaption strong {
+  color: var(--fig-ink);
+}
+
+.fig svg {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-width: 23rem;
+  overflow: visible;
+  width: 100%;
+}
+
+/* On a phone, use the full width of the screen so that the text stays readable. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset figure.fig {
+    border-left: 0;
+    border-radius: 0;
+    border-right: 0;
+    margin-left: -0.8rem;
+    margin-right: -0.8rem;
+    padding: 1.2rem 0.4rem 0.8rem;
+  }
+
+  .md-typeset figure.fig figcaption {
+    margin-left: 0.4rem;
+    margin-right: 0.4rem;
+  }
+}
+
+.fig text {
+  fill: var(--fig-ink);
+  font-family: var(--md-text-font-family);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.fig .small { font-size: 13.5px; }
+.fig .bold { font-weight: 700; }
+.fig .code { font-family: var(--md-code-font-family); font-size: 14px; }
+.fig .muted { fill: var(--fig-muted); }
+
+.fig .blue { fill: var(--fig-blue); }
+.fig .orange { fill: var(--fig-orange); }
+.fig .neutral { fill: var(--fig-muted); }
+.fig .on { fill: var(--fig-on); }
+
+.fig .link { fill: none; stroke: var(--fig-edge); stroke-width: 3; }
+.fig .link-match { fill: none; stroke: var(--fig-orange); stroke-width: 3; }
+.fig .map { fill: none; stroke: var(--fig-edge); stroke-dasharray: 4 4; stroke-width: 1.5; }
+.fig .head { fill: var(--fig-edge); }
+
+/* The first is the border of the second. Both are wide, so that their corners are round. */
+.fig .region-edge {
+  fill: var(--fig-edge);
+  stroke: var(--fig-edge);
+  stroke-linejoin: round;
+  stroke-width: 43;
+}
+.fig .region {
+  fill: var(--fig-node);
+  stroke: var(--fig-node);
+  stroke-linejoin: round;
+  stroke-width: 39;
+}

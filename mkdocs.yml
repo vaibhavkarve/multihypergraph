@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://squidfunk.github.io/mkdocs-material/schema.json
+
+site_name: multihypergraph
+site_description: A Python package for graphs with multi-edges, hyper-edges and loops.
+site_url: https://vaibhavkarve.github.io/multihypergraph/
+
+repo_url: https://github.com/vaibhavkarve/multihypergraph
+repo_name: vaibhavkarve/multihypergraph
+
+theme:
+  name: material
+  logo: assets/brand/logo-white.svg
+  favicon: assets/brand/favicon.svg
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+- search
+- mkdocstrings:
+    handlers:
+      python:
+        paths: [.]
+        options:
+          show_signature_annotations: true
+          separate_signature: true
+- git-revision-date-localized:
+    enable_creation_date: false
+
+# Together with `mkdocs build --strict`, fail on a link to a heading that doesn't exist.
+validation:
+  anchors: warn
+
+watch:
+- multihypergraph
+- README.md
+- CHANGELOG.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.superfences
+
+nav:
+    - Home: index.md
+    - User guide: user-guide.md
+    - API Reference:
+        - objects: objects.md
+        - morphisms: morphisms.md
+        - hashable_counter: hashable_counter.md
+    - Changelog: changelog.md
+
+# The script that draws the figures is not part of the site.
+exclude_docs: |
+  *.py
+  tex-glyphs.json
+
+extra_css:
+  - stylesheets/figures.css
+
+extra:
+  social:
+    - icon: fontawesome/solid/globe
+      link: https://vaibhavkarve.github.io/
+      name: Vaibhav's Website
+    - icon: fontawesome/brands/github
+      link: https://github.com/vaibhavkarve
+      name: Vaibhav's GitHub
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/vaibhav-karve/
+      name: Vaibhav's LinkedIn
+
+copyright: Copyright &copy; 2019 Vaibhav Karve
