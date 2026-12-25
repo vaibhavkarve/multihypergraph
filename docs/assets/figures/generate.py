@@ -96,8 +96,8 @@ def kinds_of_edges() -> str:
     def panel(x: float, top: int, name: str, string: str, *drawing: str) -> str:
         return (
             "".join(drawing)
-            + text(x, top + 104, name, "bold")
-            + text(x, top + 126, string, "code muted")
+            + text(x, top + 110, name, "bold")
+            + text(x, top + 132, string, "code muted")
         )
 
     a: Point
@@ -106,10 +106,10 @@ def kinds_of_edges() -> str:
     left: float = 66
     middle: float = 200
     right: float = 334
-    low: int = 210
+    low: int = 158
     a, b, c = (right - 28, 72), (right + 28, 72), (right, 28)
     return svg(
-        348,
+        304,
         "Six small graphs: a vertex a, an edge ab, a multi-edge ab,ab, a hyper-edge abc, "
         "a loop aa, and a collapsed edge aab.",
         panel(left, 0, "Vertex", "a", vertex((left, 50), "a")),
