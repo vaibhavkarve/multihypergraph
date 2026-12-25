@@ -1,0 +1,29 @@
+name: Bug report
+description: Something gives a wrong answer, crashes, or doesn't match the docs.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code to reproduce it
+      description: The smallest snippet that shows the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or traceback
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `python -c "import importlib.metadata as m, sys; print(m.version('multihypergraph'), sys.version)"`.

@@ -1,27 +1,26 @@
-#!/usr/bin/env python
+"""A `collections.Counter` that can be hashed.
 
-"""A collections.Counter subclass that will be hashable.
+So the keys of a counter can themselves be counters. A graph uses this: its edges are a
+counter of edges, and each edge is a counter of vertices.
 
-This will allow for counter's keys to themselves be counters.
-This will also require counter to be thereafter be frozen.
-Immutability is not enforced but is required for this to make sense.
-
-Reference link to various similar solutions:
-https://stackoverflow.com/questions/1151658/python-hashable-dicts
+Immutability is not enforced. Do not change a counter after it is used as a key.
 """
 
 from collections import Counter
-from typing import TypeVar
+from typing import TypeAlias, TypeVar
 
 T = TypeVar("T")
 
 
 class FrozenCounter(Counter[T]):
-    def __key(self) -> tuple[tuple[T, int], ...]:
-        return tuple((key, self[key]) for key in sorted(self))  # ty: ignore[invalid-argument-type]
+    """A `collections.Counter` with a hash, to be treated as immutable."""
 
     def __hash__(self) -> int:
-        return hash(self.__key())
+        """Return a hash that is the same for equal counters.
+
+        Like `==`, the hash ignores the order of the keys, and the keys with count zero.
+        """
+        return hash(frozenset((key, count) for key, count in self.items() if count))
 
 
-frozencounter = FrozenCounter
+frozencounter: TypeAlias = FrozenCounter

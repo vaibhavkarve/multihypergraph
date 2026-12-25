@@ -1,46 +1,92 @@
 [project]
 name = "multihypergraph"
-version = "0.0.1"
-description = "A simple python package for graph theory that supports multi-edges, hyper-edges, looped-edges and every other combination of these."
+version = "0.1.0"
+description = "A Python package for graphs with multi-edges, hyper-edges and loops, and the maps between them"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Vaibhav Karve" }]
 requires-python = ">=3.11"
-dependencies = []
+keywords = ["graph", "graph-theory", "hypergraph", "multigraph", "typed"]
 classifiers = [
-    "Programming Language :: Python :: 3",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
 ]
+dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/vaibhavkarve/multihypergraph"
+Homepage = "https://vaibhavkarve.github.io/multihypergraph/"
+Repository = "https://github.com/vaibhavkarve/multihypergraph"
+Documentation = "https://vaibhavkarve.github.io/multihypergraph/"
+Changelog = "https://vaibhavkarve.github.io/multihypergraph/changelog/"
 
 [dependency-groups]
-dev = ["pytest", "ruff", "ty"]
+dev = [
+    "hypothesis[cli]>=6.168.5,<7",
+    "pytest>=7.1.2,<10",
+    "pytest-cov",
+    "pytest-xdist>=3.6,<4",
+    "ruff",
+    "ty",
+]
+docs = [
+    "mkdocs-git-revision-date-localized-plugin>=1.6.2,<2",
+    "mkdocs-material>=8.4.1,<10",
+    "mkdocstrings[python]>=1.0,<2",
+]
 
-[build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+[tool.uv]
+default-groups = ["dev", "docs"]
 
 [tool.uv.build-backend]
 module-root = ""
 
-[tool.ruff]
-target-version = "py311"
-
-[tool.ruff.lint]
-# FBT: every bool parameter is keyword-only (see AGENTS.md).
-select = ["E4", "E7", "E9", "F", "I", "UP", "B", "FBT"]
-
-[tool.ruff.lint.per-file-ignores]
-# pytest passes parametrized bools by name, and tests may pass positional bools
-# to check that they are refused.
-"tests/**" = ["FBT001", "FBT003"]
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["error"]
+# Every test run, local or CI, measures line and branch coverage of the library
+# and fails below 100%. Pass `--no-cov` to run a subset of tests without it.
+addopts = "--cov=multihypergraph --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=100"
+
+[tool.ruff]
+line-length = 95
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, pydocstyle, annotations, and
+# boolean traps (a bool parameter must be keyword-only).
+select = ["E", "F", "W", "I", "B", "UP", "D", "ANN", "FBT"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are the only code that does not need docstrings. pytest passes parametrized
+# bools by name, and tests call with positional bools to check that they are refused.
+"tests/**" = ["D", "FBT001", "FBT003"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.environment]
+python-version = "3.11"
 
 [tool.ty.src]
-# Tests intentionally pass plain strings where NewTypes are expected.
-include = ["multihypergraph"]
+include = ["multihypergraph", "tests", "scripts", "docs"]
+
+# Tests pass plain strings and dictionaries where NewTypes are expected.
+[[tool.ty.overrides]]
+include = ["tests/**"]
+
+[tool.ty.overrides.rules]
+invalid-argument-type = "ignore"

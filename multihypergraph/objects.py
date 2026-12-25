@@ -1,13 +1,11 @@
-#!/usr/bin/env python
-
-"""Constructors and objects for looped-multi-hyper-graphs.
+"""Vertices, edges and graphs that allow loops, multi-edges and hyper-edges.
 
 Think of these as the "objects" for the category of looped-multi-hyper-graphs.
 """
 
 from collections import Counter
 from collections.abc import Iterator, KeysView
-from typing import NewType
+from typing import NewType, TypeAlias
 
 from .hashable_counter import FrozenCounter, frozencounter
 
@@ -15,8 +13,8 @@ from .hashable_counter import FrozenCounter, frozencounter
 Vertex = NewType("Vertex", str)
 Edge = NewType("Edge", FrozenCounter[Vertex])
 Graph = NewType("Graph", str)
-VertexSet = frozenset[Vertex]
-EdgeCounter = Counter[Edge]
+VertexSet: TypeAlias = frozenset[Vertex]
+EdgeCounter: TypeAlias = Counter[Edge]
 
 
 # Define constructors for each type.
@@ -65,7 +63,7 @@ def graph(expression: str) -> Graph:
 
 
 def edges(g: Graph) -> EdgeCounter:
-    """Return edges of a graph as an (frozen)counter.
+    """Return edges of a graph as a (frozen)counter.
 
     Return edges as a frozencounter with edge-multiplicities as values.
     """
