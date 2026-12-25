@@ -52,7 +52,7 @@ A graph is a string. Each character is a vertex, and commas separate the edges.
 | `aab` | A collapsed edge: a vertex occurs more than once in it |
 | `a` | A vertex on its own |
 
-The logo is the graph `abc,ab`.
+The logo is the graph `abc,ab,ab,c`.
 
 ## Installation and usage
 
