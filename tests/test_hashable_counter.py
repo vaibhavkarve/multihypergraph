@@ -19,3 +19,9 @@ def test_nested_properties():
     )
     assert frozencounter(frozencounter()) == {}
     assert frozencounter(frozencounter()) == collections.Counter()
+
+
+def test_hash():
+    assert hash(frozencounter("aab")) == hash(frozencounter("aba"))
+    assert hash(frozencounter()) == hash(frozencounter(""))
+    assert frozencounter([frozencounter(), frozencounter()]) == {frozencounter(): 2}
