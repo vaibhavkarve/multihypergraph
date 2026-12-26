@@ -1,5 +1,7 @@
 """Benchmarks of `multihypergraph.morphisms`. The searches try up to n! maps."""
 
+from __future__ import annotations
+
 import itertools as it
 import math
 
@@ -57,7 +59,7 @@ def test_subgraph_missing(benchmark: BenchmarkFixture, n: int) -> None:
     odd: Graph[str] = cycle(n - 1)
     left: list[str] = sorted(vertices(path(n)))[::2]
     right: list[str] = sorted(vertices(path(n)))[1::2]
-    bipartite: Graph[str] = graph(it.product(left, right))
+    bipartite: Graph[str] = graph(",".join(a + b for a, b in it.product(left, right)))
     assert not benchmark(subgraph, odd, bipartite)
 
 

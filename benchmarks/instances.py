@@ -1,4 +1,10 @@
-"""Graphs for the benchmarks, of any size up to 52 vertices."""
+"""Graphs for the benchmarks, of any size up to 52 vertices.
+
+`just bench-compare` also runs the benchmarks on the base branch. So build graphs from
+strings, and keep annotations unevaluated, so that they load on older versions too.
+"""
+
+from __future__ import annotations
 
 import itertools as it
 import random
@@ -11,12 +17,12 @@ NAMES: str = string.ascii_letters
 
 def path(n: int) -> Graph[str]:
     """Return the path on ``n`` vertices, such as ``ab,bc,cd``."""
-    return graph(it.pairwise(NAMES[:n]))
+    return graph(",".join(a + b for a, b in it.pairwise(NAMES[:n])))
 
 
 def cycle(n: int) -> Graph[str]:
     """Return the cycle on ``n`` vertices, such as ``ab,ad,bc,cd``."""
-    return graph(it.pairwise(NAMES[:n] + NAMES[0]))
+    return graph(",".join(a + b for a, b in it.pairwise(NAMES[:n] + NAMES[0])))
 
 
 def random_graph(n: int, seed: int = 0) -> Graph[str]:
@@ -33,8 +39,12 @@ def random_graph(n: int, seed: int = 0) -> Graph[str]:
 
 
 def renamed(g: Graph[str], seed: int = 0) -> Graph[str]:
-    """Return the same graph with its vertices renamed at random."""
+    """Return the same graph with its vertices renamed at random and its edges shuffled."""
     rng: random.Random = random.Random(seed)
     names: list[str] = sorted(vertices(g))
-    table: dict[str, str] = dict(zip(names, rng.sample(names, len(names)), strict=True))
-    return graph([table[v] for v in e.elements()] for e in g.elements())
+    table: dict[int, str] = str.maketrans(
+        dict(zip(names, rng.sample(names, len(names)), strict=True))
+    )
+    edges: list[str] = str(g).translate(table).split(",")
+    rng.shuffle(edges)
+    return graph(",".join(edges))
