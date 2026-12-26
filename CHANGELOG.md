@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.1.3 (2026-12-26)
+
 ### Changed
 
 - `is_vertexmap`, `is_injective` and `is_morphism` return the first reason why the check fails,

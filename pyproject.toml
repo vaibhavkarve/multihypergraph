@@ -1,6 +1,6 @@
 [project]
 name = "multihypergraph"
-version = "0.1.2"
+version = "0.1.3"
 description = "A Python package for graphs with multi-edges, hyper-edges and loops, and the maps between them"
 readme = "README.md"
 license = "GPL-3.0-or-later"
