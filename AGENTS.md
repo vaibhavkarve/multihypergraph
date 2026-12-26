@@ -61,8 +61,8 @@ whatever makes it.
     targets, comprehension variables, `with ... as`, `except ... as`, `:=`,
     `match` captures, lambda parameters and `_`. Also exempt: Enum members,
     which must not be annotated, and `NewType`/`TypeVar` definitions.
-- `# pragma: no cover` has no effect here. Only `if __name__ == "__main__":` blocks are
-  excluded from coverage, so keep them to one call.
+- `# pragma: no cover` has no effect here. Only `@overload` stubs, which never run, and
+  `if __name__ == "__main__":` blocks are excluded from coverage, so keep those to one call.
 
 ## Tests
 

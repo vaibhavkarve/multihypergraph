@@ -1,6 +1,6 @@
 """A `collections.Counter` that can be hashed.
 
-So the keys of a counter can themselves be counters. A graph uses this: its edges are a
+So the keys of a counter can themselves be counters. A graph uses this: it is a
 counter of edges, and each edge is a counter of vertices.
 
 Immutability is not enforced. Do not change a counter after it is used as a key.

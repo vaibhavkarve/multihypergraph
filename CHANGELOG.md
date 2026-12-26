@@ -5,6 +5,20 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Added
+
+- Vertices can be integers. Give the edges as lists, such as `graph([[1, 2], [2, 12]])`.
+- `subgraphs` lists every way to find one graph in another.
+
+### Changed
+
+- A graph is now a counter of its edges, and no longer a string. `str(g)` gives its text,
+  such as `"ab,bc"`. Two graphs with the same edges are now equal, in any order.
+- Functions that take a graph don't accept a bare string. Use `graph("ab")`.
+- `edge` also accepts a list of vertices, and `graph` a list of edges.
+- `Vertex`, `Edge`, `Graph` and the types of maps between graphs are generic in the type of the
+  vertices, such as `Graph[int]`.
+
 ## 0.1.3 (2026-12-26)
 
 ### Changed
