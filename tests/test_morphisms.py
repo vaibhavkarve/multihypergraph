@@ -1,11 +1,12 @@
 import itertools as it
+from typing import Literal
 
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from multihypergraph import morphisms as G
-from multihypergraph.objects import EdgeCounter, edges, vertices
+from multihypergraph.objects import EdgeCounter, edge, edges, vertices
 from tests.conftest import small_graphs
 
 
@@ -215,3 +216,65 @@ def test_translate_graph_renames_the_vertices(g: str, names: list[str]) -> None:
     back: dict[str, str] = {new: old for old, new in m.items()}
     assert edges(G.translate_graph(g, m)) == edges(rename(g, m))
     assert edges(G.translate_graph(G.translate_graph(g, m), back)) == edges(g)
+
+
+@pytest.mark.parametrize(
+    ("d", "g", "h", "reason"),
+    [
+        ({"a": "x"}, "abc", "xyz", G.MissingVertex("b")),
+        ({"b": "x", "q": "y"}, "cba", "xyz", G.MissingVertex("c")),
+        ({"a": "x", "q": "y", "p": "z"}, "a", "xyz", G.UnknownVertex("q")),
+        ({"a": "x", "b": "q", "c": "p"}, "abc", "xyz", G.UnknownImage("b", "q")),
+        ({"a": "b"}, "a", None, G.UnknownImage("a", "b")),
+    ],
+)
+def test_first_reason_not_a_vertexmap(
+    d: dict[str, str], g: str, h: str | None, reason: G.VertexMapFailure
+) -> None:
+    assert G.is_vertexmap(d, g, h) == reason
+    assert G.is_morphism(d, g, h) == reason
+
+
+def test_first_reason_not_injective() -> None:
+    d: dict[str, str] = {"a": "x", "b": "y", "c": "y", "d": "x"}
+    assert G.is_injective(d) == G.SharedImage(("a", "d"), "x")
+    assert G.is_morphism(d, "abcd", "xy") == G.SharedImage(("a", "d"), "x")
+
+
+def test_first_edge_not_mapped_to_an_edge() -> None:
+    assert G.is_morphism(
+        {"a": "x", "b": "y", "c": "z"}, "ab,bc,ca", "xy,xyz"
+    ) == G.UnmatchedEdge(edge("bc"), edge("yz"))
+
+
+@given(
+    small_graphs,
+    small_graphs,
+    st.dictionaries(st.sampled_from("abcde"), st.sampled_from("abcde")),
+)
+# One example of each result, since every branch must run each time.
+@example("a", "b", {"a": "b"})
+@example("a", "b", {})
+@example("a", "b", {"a": "b", "c": "b"})
+@example("a", "b", {"a": "c"})
+@example("ab", "a", {"a": "a", "b": "a"})
+@example("ab", "a,b", {"a": "a", "b": "b"})
+def test_checks_return_true_or_a_valid_reason(g: str, h: str, d: dict[str, str]) -> None:
+    result: Literal[True] | G.MorphismFailure = G.is_morphism(d, g, h)
+    assert bool(result) == (result is True)
+    match result:
+        case G.MissingVertex(vertex):
+            assert vertex in vertices(g) and vertex not in d
+        case G.UnknownVertex(vertex):
+            assert vertex in d and vertex not in vertices(g)
+        case G.UnknownImage(vertex, image):
+            assert d[vertex] == image and image not in vertices(h)
+        case G.SharedImage((vertex1, vertex2), image):
+            assert vertex1 != vertex2 and d[vertex1] == d[vertex2] == image
+        case G.UnmatchedEdge(edge_g, image):
+            assert edge_g in edges(g) and image not in edges(h)
+            assert edge("".join(d[vertex] for vertex in edge_g.elements())) == image
+        case _:
+            assert set(d) == vertices(g)
+            assert len(set(d.values())) == len(d)
+            assert set(edges(rename(g, d))) <= set(edges(h))
