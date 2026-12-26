@@ -203,6 +203,11 @@ FIGURES: dict[str, Callable[[], str]] = {
 """The function that draws each figure, by file name."""
 
 
+def main(folder: Path = HERE) -> None:
+    """Write every figure to ``folder``."""
+    for name, draw in FIGURES.items():
+        (folder / f"{name}.svg").write_text(draw())
+
+
 if __name__ == "__main__":
-    for figure_name, draw in FIGURES.items():
-        (HERE / f"{figure_name}.svg").write_text(draw())
+    main()

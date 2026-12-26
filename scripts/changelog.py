@@ -46,5 +46,10 @@ def release(changelog: str, version: str, date: str) -> str:
     return "\n\n".join(filter(None, parts)) + "\n"
 
 
+def main(version: str, date: str, *, path: Path = CHANGELOG) -> None:
+    """Release ``version`` in the changelog file at ``path``."""
+    path.write_text(release(path.read_text(), version, date))
+
+
 if __name__ == "__main__":
-    CHANGELOG.write_text(release(CHANGELOG.read_text(), *sys.argv[1:]))
+    main(*sys.argv[1:])
