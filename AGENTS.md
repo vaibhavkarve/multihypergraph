@@ -22,6 +22,9 @@ whatever makes it.
   locally and in CI.
 - To run a subset of tests, pass `--no-cov`, for example
   `uv run pytest tests/test_objects.py --no-cov`.
+- For a change that may affect speed, run `just bench-compare` and put its table in
+  the pull request. Add a benchmark to `benchmarks/` for new code that is likely
+  to be slow. See `docs/performance.md`.
 - Add an entry to the "Unreleased" section of `CHANGELOG.md` for every change that a user of
   the package can notice, under "Added", "Changed", "Deprecated", "Removed" or "Fixed". The
   release moves the entries under its version, with `scripts/changelog.py`.
@@ -46,7 +49,7 @@ whatever makes it.
   - Where the bool is the data itself, such as a truth value being converted,
     silence `FBT001` on that line with a `noqa` that says why.
 - Annotate every variable, parameter and return type, everywhere: the library,
-  tests and scripts. This is enforced, and ty checks the types:
+  tests, benchmarks and scripts. This is enforced, and ty checks the types:
   - ruff's `ANN` rules require annotated parameters and return types (tests
     return `-> None`), and forbid `Any` in them; use `object` for "anything".
   - `tests/test_variable_annotations.py` (run by `just lint` and
@@ -65,7 +68,7 @@ whatever makes it.
 
 - Test public behaviour and invariants.
 - 100% line and branch coverage of all Python code is enforced on every run: the library, the
-  tests, the scripts and the code that draws the figures. New code needs
+  tests, the benchmarks, the scripts and the code that draws the figures. New code needs
   a test for every branch.
 - Consider a [Hypothesis](https://hypothesis.readthedocs.io/) property first
   for every new test. Use fixed examples only when a property doesn't fit:

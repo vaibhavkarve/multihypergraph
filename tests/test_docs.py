@@ -15,7 +15,7 @@ from tests.test_variable_annotations import unannotated_variables
 
 ROOT: Path = Path(__file__).resolve().parents[1]
 DOCS: Path = ROOT / "docs"
-PAGES: list[str] = ["README.md", "docs/user-guide.md"]
+PAGES: list[str] = ["README.md", "docs/performance.md", "docs/user-guide.md"]
 CODE_BLOCK: re.Pattern[str] = re.compile(
     r"^```(python|pycon)\n(.*?)^```$", re.DOTALL | re.MULTILINE
 )
