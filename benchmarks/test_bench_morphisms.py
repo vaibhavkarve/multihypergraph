@@ -1,5 +1,8 @@
 """Benchmarks of `multihypergraph.morphisms`. The searches try up to n! maps."""
 
+from __future__ import annotations
+
+import itertools as it
 import math
 
 import pytest
@@ -13,12 +16,12 @@ from multihypergraph.morphisms import (
     subgraph,
     translate_graph,
 )
-from multihypergraph.objects import Graph, Vertex, vertices
+from multihypergraph.objects import Graph, graph, vertices
 
 SIZES: list[int] = [4, 6]
 
 
-def count_vertexmaps(g: Graph, h: Graph) -> int:
+def count_vertexmaps(g: Graph[str], h: Graph[str]) -> int:
     return sum(1 for _ in generate_vertexmaps(g, h))
 
 
@@ -31,15 +34,15 @@ def test_generate_vertexmaps(benchmark: BenchmarkFixture, n: int) -> None:
 @pytest.mark.benchmark(group="is_morphism")
 @pytest.mark.parametrize("n", [5, 50])
 def test_is_morphism(benchmark: BenchmarkFixture, n: int) -> None:
-    g: Graph = random_graph(n)
-    identity: dict[Vertex, Vertex] = {vertex: vertex for vertex in vertices(g)}
+    g: Graph[str] = random_graph(n)
+    identity: dict[str, str] = {vertex: vertex for vertex in vertices(g)}
     assert benchmark(is_morphism, identity, g)
 
 
 @pytest.mark.benchmark(group="translate_graph")
 @pytest.mark.parametrize("n", [5, 50])
 def test_translate_graph(benchmark: BenchmarkFixture, n: int) -> None:
-    g: Graph = random_graph(n)
+    g: Graph[str] = random_graph(n)
     benchmark(translate_graph, g, {vertex: vertex for vertex in vertices(g)})
 
 
@@ -53,15 +56,15 @@ def test_subgraph_found(benchmark: BenchmarkFixture, n: int) -> None:
 @pytest.mark.parametrize("n", SIZES)
 def test_subgraph_missing(benchmark: BenchmarkFixture, n: int) -> None:
     # A cycle of odd length is not in a complete bipartite graph, so every map is tried.
-    odd: Graph = cycle(n - 1)
-    left: list[Vertex] = sorted(vertices(path(n)))[::2]
-    right: list[Vertex] = sorted(vertices(path(n)))[1::2]
-    bipartite: Graph = Graph(",".join(a + b for a in left for b in right))
+    odd: Graph[str] = cycle(n - 1)
+    left: list[str] = sorted(vertices(path(n)))[::2]
+    right: list[str] = sorted(vertices(path(n)))[1::2]
+    bipartite: Graph[str] = graph(",".join(a + b for a, b in it.product(left, right)))
     assert not benchmark(subgraph, odd, bipartite)
 
 
 @pytest.mark.benchmark(group="isomorphism")
 @pytest.mark.parametrize("n", SIZES)
 def test_isomorphism(benchmark: BenchmarkFixture, n: int) -> None:
-    g: Graph = random_graph(n)
+    g: Graph[str] = random_graph(n)
     assert benchmark(isomorphism, g, renamed(g))

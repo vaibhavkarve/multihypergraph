@@ -10,8 +10,10 @@ python3 -m pip install multihypergraph
 
 ## Write a graph
 
-A graph is a string. Each character is a vertex, and commas separate the edges. An edge is
-one or more vertices, in any order.
+A graph is a collection of edges, and an edge is one or more vertices, in any order. A vertex
+is an integer or a single character. All vertices of a graph have the same type.
+
+With characters, you can write a graph as a string, with commas between the edges.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/kinds-of-edges.svg"
@@ -24,28 +26,37 @@ one or more vertices, in any order.
   such as `aab` is a **collapsed edge**.
 - A vertex on its own is an edge too. So `a` is a graph with one vertex.
 
-`graph` checks a string. An empty edge, or a vertex that is a space, `~` or `|`, raises an
-`AssertionError`.
+`graph` checks what you give it. An empty edge, or a vertex that is a space, `~` or `|`,
+raises an `AssertionError`.
 
 ```pycon
->>> from multihypergraph.objects import Graph, edge, edges, graph, vertices
->>> g: Graph = graph("abc,ab,ab")
+>>> from multihypergraph.objects import Graph, edge, graph, vertices
+>>> g: Graph[str] = graph("abc,ab,ab")
 >>> sorted(vertices(g))
 ['a', 'b', 'c']
 ```
 
-`edges` counts each edge. The order of the vertices in an edge does not matter.
+With integers, give the edges as lists.
 
 ```pycon
->>> edges(g)[edge("ab")]
-2
->>> edges(g)[edge("ba")]
-2
->>> edges(g) == edges(graph("ba,cab,ab"))
-True
+>>> h: Graph[int] = graph([[1, 2, 12], [1, 2], [2, 1]])
+>>> h
+graph([[1, 2], [1, 2], [1, 2, 12]])
+>>> sorted(vertices(h))
+[1, 2, 12]
 ```
 
-Two strings can describe the same graph, so compare their `edges` and not the strings.
+A graph counts each edge, so it is a `collections.Counter` of edges. The order of the edges,
+and of the vertices in an edge, does not matter.
+
+```pycon
+>>> g[edge("ab")]
+2
+>>> g == graph("ba,cab,ab")
+True
+>>> str(graph("ba,cab,ab"))
+'ab,ab,abc'
+```
 
 ## Find a graph in another
 
@@ -63,7 +74,7 @@ enough.
 
 ```pycon
 >>> from multihypergraph.morphisms import Morphism, isomorphism, subgraph
->>> m: Morphism = subgraph(graph("aa,ab,bc"), graph("xx,xy,yz,zw"))
+>>> m: Morphism[str] = subgraph(graph("aa,ab,bc"), graph("xx,xy,yz,zw"))
 >>> sorted(m.items())
 [('a', 'x'), ('b', 'y'), ('c', 'z')]
 ```
@@ -76,7 +87,13 @@ If there is no such morphism, then the result is empty. An empty result counts a
 ```
 
 If there are several, then `subgraph` returns one of them. Which one can change from run to
-run.
+run. `subgraphs` lists them all.
+
+```pycon
+>>> from multihypergraph.morphisms import subgraphs
+>>> len(list(subgraphs(graph([[1, 2]]), graph([[3, 4], [4, 5]]))))
+4
+```
 
 ## Compare two graphs
 
@@ -100,12 +117,11 @@ returns `True`, or the first reason why the check fails.
 
 ```pycon
 >>> from multihypergraph.morphisms import generate_vertexmaps, is_morphism
->>> from multihypergraph.objects import Vertex, vertex
->>> swap: dict[Vertex, Vertex] = {vertex("a"): vertex("b"), vertex("b"): vertex("a")}
+>>> swap: dict[str, str] = {"a": "b", "b": "a"}
 >>> is_morphism(swap, graph("ab"))
 True
 >>> is_morphism(swap, graph("ab,a"))
-UnmatchedEdge(edge=FrozenCounter({'a': 1}), image=FrozenCounter({'b': 1}))
+UnmatchedEdge(edge=edge('a'), image=edge('b'))
 ```
 
 Here, the edge `a` goes to `b`, which is not an edge of the graph. A reason counts as false,

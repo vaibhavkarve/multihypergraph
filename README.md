@@ -41,7 +41,9 @@ and every combination of these. Think of it as a happy marriage between the
 [hypergraph](https://en.wikipedia.org/wiki/Hypergraph) and the
 [multigraph](https://en.wikipedia.org/wiki/Multigraph).
 
-A graph is a string. Each character is a vertex, and commas separate the edges.
+A vertex is an integer or a single character. With characters, you can write a graph as a
+string, with commas between the edges. With integers, give the edges as lists, such as
+`graph([[1, 2], [2, 12]])`.
 
 | Graph | What it is |
 | --- | --- |
@@ -66,7 +68,7 @@ python3 -m pip install multihypergraph
 from multihypergraph.morphisms import isomorphism, subgraph
 from multihypergraph.objects import Graph, graph, vertices
 
-triangle: Graph = graph("ab,bc,ca")
+triangle: Graph[str] = graph("ab,bc,ca")
 print(sorted(vertices(triangle)))  # prints: ['a', 'b', 'c']
 
 # A loop at a, and a path from a to c, fit into the second graph in one way.
@@ -86,7 +88,7 @@ with pictures.
 | --- | --- |
 | [`objects.py`](https://vaibhavkarve.github.io/multihypergraph/objects/) | Vertices, edges and graphs |
 | [`morphisms.py`](https://vaibhavkarve.github.io/multihypergraph/morphisms/) | Maps between graphs, and searches for subgraphs and isomorphisms |
-| [`hashable_counter.py`](https://vaibhavkarve.github.io/multihypergraph/hashable_counter/) | A counter that can be hashed, which stores edges |
+| [`hashable_counter.py`](https://vaibhavkarve.github.io/multihypergraph/hashable_counter/) | A counter that can be hashed, which stores graphs and their edges |
 
 The split between objects and morphisms follows the category of these graphs.
 
