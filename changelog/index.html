@@ -552,6 +552,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#020-2026-12-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 (2026-12-26)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 (2026-12-26)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#013-2026-12-26" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -564,7 +603,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -614,7 +653,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -625,7 +664,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -708,6 +747,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#020-2026-12-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 (2026-12-26)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 (2026-12-26)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#013-2026-12-26" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -720,7 +798,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -770,7 +848,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -781,7 +859,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -842,8 +920,23 @@
 <p>What changed in each release of <code>multihypergraph</code>. The format follows
 <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>.</p>
 <h2 id="unreleased">Unreleased</h2>
-<h2 id="013-2026-12-26">0.1.3 (2026-12-26)</h2>
+<h2 id="020-2026-12-26">0.2.0 (2026-12-26)</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>Vertices can be integers. Give the edges as lists, such as <code>graph([[1, 2], [2, 12]])</code>.</li>
+<li><code>subgraphs</code> lists every way to find one graph in another.</li>
+</ul>
 <h3 id="changed">Changed</h3>
+<ul>
+<li>A graph is now a counter of its edges, and no longer a string. <code>str(g)</code> gives its text,
+  such as <code>"ab,bc"</code>. Two graphs with the same edges are now equal, in any order.</li>
+<li>Functions that take a graph don't accept a bare string. Use <code>graph("ab")</code>.</li>
+<li><code>edge</code> also accepts a list of vertices, and <code>graph</code> a list of edges.</li>
+<li><code>Vertex</code>, <code>Edge</code>, <code>Graph</code> and the types of maps between graphs are generic in the type of the
+  vertices, such as <code>Graph[int]</code>.</li>
+</ul>
+<h2 id="013-2026-12-26">0.1.3 (2026-12-26)</h2>
+<h3 id="changed_1">Changed</h3>
 <ul>
 <li><code>is_vertexmap</code>, <code>is_injective</code> and <code>is_morphism</code> return the first reason why the check fails,
   instead of <code>False</code>. The reason is one of <code>MissingVertex</code>, <code>UnknownVertex</code>, <code>UnknownImage</code>,
@@ -859,12 +952,12 @@
 <li>No changes to the library.</li>
 </ul>
 <h2 id="010-2026-12-25">0.1.0 (2026-12-25)</h2>
-<h3 id="added">Added</h3>
+<h3 id="added_1">Added</h3>
 <ul>
 <li>A documentation site, with a user guide and an API reference.</li>
 <li>A <code>py.typed</code> marker, so type checkers use the package's annotations.</li>
 </ul>
-<h3 id="changed_1">Changed</h3>
+<h3 id="changed_2">Changed</h3>
 <ul>
 <li>Python 3.11 or newer is required.</li>
 <li><code>generate_vertexmaps</code> takes <code>injective</code> as a keyword-only argument.</li>
