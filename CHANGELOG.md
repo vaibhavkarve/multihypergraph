@@ -5,6 +5,10 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.1.1 (2026-12-26)
+
+- No changes to the library.
+
 ## 0.1.0 (2026-12-25)
 
 ### Added
