@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.0 (2026-12-26)
+
 ### Added
 
 - Vertices can be integers. Give the edges as lists, such as `graph([[1, 2], [2, 12]])`.
