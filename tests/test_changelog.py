@@ -8,9 +8,8 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-release: Callable[[str, str, str], str] = runpy.run_path(str(ROOT / "scripts/changelog.py"))[
-    "release"
-]
+SCRIPT: dict[str, Callable[..., str]] = runpy.run_path(str(ROOT / "scripts/changelog.py"))
+release: Callable[..., str] = SCRIPT["release"]
 INTRO: str = "# Changelog\n\nAbout.\n\n"
 OLD: str = "## 0.1.0 (2026-01-01)\n\n- Old.\n"
 entry_lists: st.SearchStrategy[list[str]] = st.lists(
@@ -55,3 +54,11 @@ def test_the_real_changelog_can_be_released() -> None:
     changelog: str = (ROOT / "CHANGELOG.md").read_text()
     released: str = release(changelog, "999.0.0", "2026-02-01")
     assert re.findall("^## 999.0.0 ", released, re.MULTILINE)
+
+
+def test_main_rewrites_the_file(tmp_path: Path) -> None:
+    path: Path = tmp_path / "CHANGELOG.md"
+    changelog: str = f"{INTRO}## Unreleased\n\n- New.\n\n{OLD}"
+    path.write_text(changelog)
+    SCRIPT["main"]("0.1.1", "2026-02-01", path=path)
+    assert path.read_text() == release(changelog, "0.1.1", "2026-02-01")

@@ -58,14 +58,15 @@ whatever makes it.
     targets, comprehension variables, `with ... as`, `except ... as`, `:=`,
     `match` captures, lambda parameters and `_`. Also exempt: Enum members,
     which must not be annotated, and `NewType`/`TypeVar` definitions.
-- No new `# pragma: no cover` to reach coverage. `if __name__ == "__main__":`
-  blocks are excluded from coverage already.
+- `# pragma: no cover` has no effect here. Only `if __name__ == "__main__":` blocks are
+  excluded from coverage, so keep them to one call.
 
 ## Tests
 
 - Test public behaviour and invariants.
-- 100% line and branch coverage is enforced on every run. New code needs a
-  test for every branch.
+- 100% line and branch coverage of all Python code is enforced on every run: the library, the
+  tests, the scripts and the code that draws the figures. New code needs
+  a test for every branch.
 - Consider a [Hypothesis](https://hypothesis.readthedocs.io/) property first
   for every new test. Use fixed examples only when a property doesn't fit:
   too slow per example, or a fixed table that reads better.

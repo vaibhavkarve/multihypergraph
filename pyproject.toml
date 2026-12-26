@@ -57,9 +57,20 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["error"]
-# Every test run, local or CI, measures line and branch coverage of the library
-# and fails below 100%. Pass `--no-cov` to run a subset of tests without it.
-addopts = "--cov=multihypergraph --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=100"
+# Every test run, local or CI, measures line and branch coverage of all Python code in
+# the repository, and fails below 100%. Pass `--no-cov` to run a subset of tests without it.
+addopts = "--cov --cov-report=term-missing:skip-covered --cov-fail-under=100"
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [".venv/*", "site/*", "build/*", "dist/*"]
+
+[tool.coverage.report]
+# Report files that no test imports too, also in folders without an `__init__.py`.
+include_namespace_packages = true
+# This replaces coverage's own list, so `# pragma: no cover` has no effect.
+exclude_lines = ['if __name__ == "__main__":']
 
 [tool.ruff]
 line-length = 95
