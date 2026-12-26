@@ -33,6 +33,7 @@ Changelog = "https://vaibhavkarve.github.io/multihypergraph/changelog/"
 dev = [
     "hypothesis[cli]>=6.168.5,<7",
     "pytest>=7.1.2,<10",
+    "pytest-benchmark>=5.3.1",
     "pytest-cov",
     "pytest-xdist>=3.6,<4",
     "ruff",
@@ -55,11 +56,12 @@ requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "benchmarks"]
 filterwarnings = ["error"]
-# Every test run, local or CI, measures line and branch coverage of all Python code in
+# A normal test run calls each benchmark once without timing it, so that they keep working.
+# `just bench` times them. Every test run, local or CI, measures line and branch coverage of all Python code in
 # the repository, and fails below 100%. Pass `--no-cov` to run a subset of tests without it.
-addopts = "--cov --cov-report=term-missing:skip-covered --cov-fail-under=100"
+addopts = "--cov --cov-report=term-missing:skip-covered --cov-fail-under=100 --benchmark-disable"
 
 [tool.coverage.run]
 branch = true
@@ -82,9 +84,10 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "B", "UP", "D", "ANN", "FBT"]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests are the only code that does not need docstrings. pytest passes parametrized
+# Tests and benchmarks are the only code that does not need docstrings. pytest passes parametrized
 # bools by name, and tests call with positional bools to check that they are refused.
 "tests/**" = ["D", "FBT001", "FBT003"]
+"benchmarks/test_*.py" = ["D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -93,7 +96,7 @@ convention = "google"
 python-version = "3.11"
 
 [tool.ty.src]
-include = ["multihypergraph", "tests", "scripts", "docs"]
+include = ["multihypergraph", "tests", "scripts", "docs", "benchmarks"]
 
 # Tests pass plain strings and dictionaries where NewTypes are expected.
 [[tool.ty.overrides]]

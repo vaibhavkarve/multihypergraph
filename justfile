@@ -39,9 +39,38 @@ test flags="-n auto":
     uv run --isolated --python 3.11 pytest {{ flags }}
     uv run --isolated --python 3.14 pytest {{ flags }}
 
+# Run the benchmarks in `benchmarks/` once and print their timings. Set orders
+# depend on string hashing, so the hash seed is fixed to make runs comparable.
+# Example: just bench "-k isomorphism"
+bench flags="":
+    PYTHONHASHSEED=0 uv run pytest benchmarks --no-cov --benchmark-enable {{ flags }}
+
+# Time the benchmarks on another git ref and on the working tree, then report
+# what got slower or faster. Both sides run the working tree's benchmarks, so
+# they time the same code paths; a benchmark of a function that the base ref
+# lacks is reported as new. Example: just bench-compare origin/master --threshold 0.1
+bench-compare base="origin/master" *compare_flags:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PYTHONHASHSEED=0
+    head=$(pwd)
+    git fetch --quiet origin master || echo "Could not fetch origin/master; using the local copy."
+    mkdir -p .benchmarks
+    worktree=$(mktemp -d)
+    trap 'git worktree remove --force "$worktree"' EXIT
+    git worktree add --quiet --detach "$worktree" "{{ base }}"
+    echo "Timing {{ base }}..."
+    (cd "$worktree" && uv run --quiet --no-group docs --with pytest-benchmark \
+        pytest "$head/benchmarks" --no-cov --benchmark-enable -p no:cacheprovider -q \
+        --continue-on-collection-errors --benchmark-json "$head/.benchmarks/base.json") \
+        || echo "Some benchmarks failed on {{ base }}; they are reported as new."
+    echo "Timing the working tree..."
+    uv run pytest benchmarks --no-cov --benchmark-enable -q --benchmark-json .benchmarks/head.json
+    uv run python benchmarks/compare.py .benchmarks/base.json .benchmarks/head.json {{ compare_flags }}
+
 # Remove cache and build files.
 clean:
-    rm -rf .hypothesis .coverage* site dist
+    rm -rf .benchmarks .hypothesis .coverage* site dist
     find . -name __pycache__ -type d -prune -not -path "./.venv/*" -exec rm -rf {} +
 
 # Redraw the figures of the docs' guide pages.

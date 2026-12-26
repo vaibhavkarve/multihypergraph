@@ -73,6 +73,7 @@ nav:
         - objects: objects.md
         - morphisms: morphisms.md
         - hashable_counter: hashable_counter.md
+    - Performance (for developers): performance.md
     - Changelog: changelog.md
 
 # The script that draws the figures is not part of the site.

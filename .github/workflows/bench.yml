@@ -1,0 +1,43 @@
+name: Benchmarks
+
+# Time the pull request against its base branch and report what got slower or
+# faster in the job summary. Shared runners are noisy, so this job only warns
+# and never fails a pull request. Nothing is stored between runs.
+on:
+  pull_request:
+    paths:
+      - "multihypergraph/**"
+      - "benchmarks/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "justfile"
+      - ".github/workflows/bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Compare with base branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2  # The base branch tip is the merge commit's first parent.
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install just
+        run: uv tool install rust-just
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Compare benchmarks
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/master' }}
+        run: just bench-compare "$BASE" --github
