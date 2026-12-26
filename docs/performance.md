@@ -11,10 +11,10 @@ and your change.
 ## Running the benchmarks
 
 ```shell
-just bench                      # time everything once (about 20 seconds)
-just bench "-k isomorphism"  # only the benchmarks whose names match
-just bench-compare              # compare the working tree against origin/master
-just bench-compare 0.1.0   --threshold 0.1   # against another ref, flag changes over 10%
+just bench                                # time everything once (about 20 seconds)
+just bench "-k isomorphism"               # only the benchmarks whose names match
+just bench-compare                        # compare the working tree against origin/master
+just bench-compare 0.1.0 --threshold 0.5  # against another ref, flag changes over 50%
 ```
 
 `just bench-compare` works in four steps:
