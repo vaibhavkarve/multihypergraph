@@ -5,6 +5,13 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Changed
+
+- `is_vertexmap`, `is_injective` and `is_morphism` return the first reason why the check fails,
+  instead of `False`. The reason is one of `MissingVertex`, `UnknownVertex`, `UnknownImage`,
+  `SharedImage` and `UnmatchedEdge`, and counts as false. So `if is_morphism(...)` works as
+  before, but a comparison such as `is_morphism(...) is False` does not.
+
 ## 0.1.2 (2026-12-26)
 
 - No changes to the library.

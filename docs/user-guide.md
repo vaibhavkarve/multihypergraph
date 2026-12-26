@@ -95,7 +95,8 @@ time grows quickly with more.
 
 ## Check or list maps
 
-To check a map of your own, use `is_vertexmap`, `is_injective` or `is_morphism`.
+To check a map of your own, use `is_vertexmap`, `is_injective` or `is_morphism`. Each
+returns `True`, or the first reason why the check fails.
 
 ```pycon
 >>> from multihypergraph.morphisms import generate_vertexmaps, is_morphism
@@ -104,8 +105,19 @@ To check a map of your own, use `is_vertexmap`, `is_injective` or `is_morphism`.
 >>> is_morphism(swap, graph("ab"))
 True
 >>> is_morphism(swap, graph("ab,a"))
-False
+UnmatchedEdge(edge=FrozenCounter({'a': 1}), image=FrozenCounter({'b': 1}))
 ```
+
+Here, the edge `a` goes to `b`, which is not an edge of the graph. A reason counts as false,
+so you can use a check in an `if` statement.
+
+| Reason | What is wrong | Returned by |
+| --- | --- | --- |
+| `MissingVertex` | A vertex of the first graph is not mapped | `is_vertexmap`, `is_morphism` |
+| `UnknownVertex` | A key is not a vertex of the first graph | `is_vertexmap`, `is_morphism` |
+| `UnknownImage` | A value is not a vertex of the second graph | `is_vertexmap`, `is_morphism` |
+| `SharedImage` | Two vertices are mapped to the same one | `is_injective`, `is_morphism` |
+| `UnmatchedEdge` | An edge is not mapped to an edge | `is_morphism` |
 
 `generate_vertexmaps` lists the maps between two graphs. By default, it lists only the maps
 that send different vertices to different vertices.

@@ -5,9 +5,10 @@ Think of these as the "morphisms" for the category of looped-multi-hyper-graphs.
 
 import itertools as it
 from collections.abc import Iterator, Mapping
-from typing import NewType
+from dataclasses import dataclass
+from typing import Literal, NewType, TypeAlias
 
-from .objects import Edge, EdgeCounter, Graph, Vertex, edge, edges, graph, vertices
+from .objects import Edge, EdgeCounter, Graph, Vertex, VertexSet, edge, edges, graph, vertices
 
 # Define new types and type aliases.
 VertexMap = NewType("VertexMap", dict[Vertex, Vertex])
@@ -15,8 +16,85 @@ InjectiveVertexMap = NewType("InjectiveVertexMap", VertexMap)
 Morphism = NewType("Morphism", InjectiveVertexMap)
 
 
+# Define the reasons why a check can fail.
+@dataclass(frozen=True)
+class CheckFailure:
+    """The reason why a dictionary fails a check. It counts as false."""
+
+    def __bool__(self) -> Literal[False]:
+        """Return ``False``, since the check failed."""
+        return False
+
+
+@dataclass(frozen=True)
+class MissingVertex(CheckFailure):
+    """The dictionary does not map a vertex of the first graph.
+
+    Attributes:
+       vertex: the vertex of the first graph that is not a key.
+    """
+
+    vertex: Vertex
+
+
+@dataclass(frozen=True)
+class UnknownVertex(CheckFailure):
+    """The dictionary maps something that is not a vertex of the first graph.
+
+    Attributes:
+       vertex: the key that is not a vertex of the first graph.
+    """
+
+    vertex: Vertex
+
+
+@dataclass(frozen=True)
+class UnknownImage(CheckFailure):
+    """The dictionary maps a vertex to something outside the second graph.
+
+    Attributes:
+       vertex: the key with this image.
+       image: the value that is not a vertex of the second graph.
+    """
+
+    vertex: Vertex
+    image: Vertex
+
+
+@dataclass(frozen=True)
+class SharedImage(CheckFailure):
+    """The dictionary maps two different vertices to the same one.
+
+    Attributes:
+       vertices: the two keys, in the order of the dictionary.
+       image: the value of both keys.
+    """
+
+    vertices: tuple[Vertex, Vertex]
+    image: Vertex
+
+
+@dataclass(frozen=True)
+class UnmatchedEdge(CheckFailure):
+    """The dictionary maps an edge of the first graph to something that is not an edge.
+
+    Attributes:
+       edge: the edge of the first graph.
+       image: what the edge is mapped to, which is not an edge of the second graph.
+    """
+
+    edge: Edge
+    image: Edge
+
+
+VertexMapFailure: TypeAlias = MissingVertex | UnknownVertex | UnknownImage
+MorphismFailure: TypeAlias = VertexMapFailure | SharedImage | UnmatchedEdge
+
+
 # Define constructors for each type.
-def is_vertexmap(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> bool:
+def is_vertexmap(
+    d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None
+) -> Literal[True] | VertexMapFailure:
     """Check if a dictionary is a vertexmap from one graph to another.
 
     If only one graph argument is provided then check whether the given
@@ -24,22 +102,48 @@ def is_vertexmap(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> b
     A dictionary is a vertexmap if keys are all the vertices of one graph and
     values are some or all vertices of the other.
     Think of the vertexmap as a translation table.
+
+    Returns:
+       ``True``, or the first reason why the dictionary is not a vertexmap. The reason
+       counts as false. Missing vertices come first, in the order of the graph, then
+       unknown vertices and then unknown images, in the order of the dictionary.
     """
     if h is None:
         h = g
-    if frozenset(d.keys()) != vertices(g):
-        return False
-    if not frozenset(d.values()) <= vertices(h):
-        return False
+    vertices_g: VertexSet = vertices(g)
+    if frozenset(d.keys()) != vertices_g:
+        # `vertices_g` has no fixed order, so look through the edges instead.
+        for vertex_g in it.chain.from_iterable(edges(g)):
+            if vertex_g not in d:
+                return MissingVertex(vertex_g)
+        return UnknownVertex(next(key for key in d if key not in vertices_g))
+
+    vertices_h: VertexSet = vertices(h)
+    if not frozenset(d.values()) <= vertices_h:
+        return next(
+            UnknownImage(key, image) for key, image in d.items() if image not in vertices_h
+        )
     return True
 
 
-def is_injective(d: Mapping[Vertex, Vertex]) -> bool:
-    """Check if a dictionary is injective."""
-    return len(d) == len(frozenset(d.values()))
+def is_injective(d: Mapping[Vertex, Vertex]) -> Literal[True] | SharedImage:
+    """Check if a dictionary is injective.
+
+    Returns:
+       ``True``, or the first two keys with the same value. These count as false.
+    """
+    if len(d) == len(frozenset(d.values())):
+        return True
+    return next(
+        SharedImage((key1, key2), d[key1])
+        for key1, key2 in it.combinations(d, 2)
+        if d[key1] == d[key2]
+    )
 
 
-def is_morphism(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> bool:
+def is_morphism(
+    d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None
+) -> Literal[True] | MorphismFailure:
     """Check if a dictionary is a morphism from one graph to another.
 
     If second graph is not provided, then check whether the given dictionary
@@ -50,13 +154,20 @@ def is_morphism(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> bo
     Injectivity ensures that edges do not get mapped to collapsed edges.
     Morphisms by our definition will ignore edge-multiplicities.
     Note that not every injective vertexmap is a morphism.
+
+    Returns:
+       ``True``, or the first reason why the dictionary is not a morphism. The reason
+       counts as false. It is the reason from `is_vertexmap` or `is_injective` if one of
+       these fails, and otherwise the first edge that is not mapped to an edge.
     """
-    if not is_vertexmap(d, g, h):
-        return False
+    vertexmap_check: Literal[True] | VertexMapFailure = is_vertexmap(d, g, h)
+    if not vertexmap_check:
+        return vertexmap_check
     vm: VertexMap = VertexMap(d)
 
-    if not is_injective(vm):
-        return False
+    injective_check: Literal[True] | SharedImage = is_injective(vm)
+    if not injective_check:
+        return injective_check
     ivm: InjectiveVertexMap = InjectiveVertexMap(vm)
 
     if h is None:
@@ -68,7 +179,7 @@ def is_morphism(d: dict[Vertex, Vertex], g: Graph, h: Graph | None = None) -> bo
         mapped_edge1 = (ivm[vertex_g] for vertex_g in edge_g.elements())
         mapped_edge2: Edge = edge("".join(mapped_edge1))
         if mapped_edge2 not in edges(h):
-            return False
+            return UnmatchedEdge(edge_g, mapped_edge2)
     return True
 
 
