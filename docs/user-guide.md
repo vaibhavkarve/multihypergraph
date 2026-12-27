@@ -85,6 +85,19 @@ picture.save("graph.svg")
 - A loop is a circle with the vertex on its circumference.
 - In a collapsed edge such as `aab`, the vertex `a` has a tinted loop.
 
+Each copy of a repeated edge is drawn. To draw a repeated edge once, with a label such as
+`×4`, pass `repeats=Repeats.LABELED`.
+
+```pycon
+>>> from multihypergraph.plotting import Repeats
+>>> labeled: Plot = plot(graph("ab,ab,ab,ab"), repeats=Repeats.LABELED)
+```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot-labeled.svg"
+<figcaption><strong>Figure 3.</strong> The picture of <code>abc,ab,ab,ac,cc</code> with labeled repeats.</figcaption>
+</figure>
+
 The same graph always gives the same picture.
 
 ## Find a graph in another
@@ -98,7 +111,7 @@ enough.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/subgraph.svg"
-<figcaption><strong>Figure 3.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
+<figcaption><strong>Figure 4.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
 </figure>
 
 ```pycon

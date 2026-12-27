@@ -15,7 +15,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from multihypergraph.objects import Graph, graph, vertices
-from multihypergraph.plotting import DARK, LIGHT, Plot, circular_order, plot
+from multihypergraph.plotting import DARK, LIGHT, Plot, Repeats, circular_order, plot
 from tests.conftest import as_ints, graphs
 from tests.test_docs import contrast
 
@@ -61,6 +61,51 @@ def test_each_kind_of_edge_has_its_shapes(
     string: str, expected: tuple[int, int, int, int]
 ) -> None:
     assert counts(plot(graph(string))) == expected
+
+
+@pytest.mark.parametrize(
+    ("string", "labels", "expected"),
+    [
+        ("a,a,a", 1, (1, 0, 0, 0)),
+        ("ab,ab,ab,ab", 1, (2, 1, 0, 0)),
+        ("aa,aa,aa", 1, (1, 0, 1, 0)),
+        ("abc,abc,abd,abd", 2, (4, 0, 0, 2)),
+        ("aab,aab", 1, (2, 0, 0, 2)),
+        ("aaa,aaa", 1, (1, 0, 0, 2)),
+        ("abc,abc,abd,acd,bcd", 1, (4, 0, 0, 4)),  # No side is free for the label.
+        ("abc,ab", 0, (3, 1, 0, 1)),
+    ],
+)
+def test_labeled_repeats_are_drawn_once(
+    string: str, labels: int, expected: tuple[int, int, int, int]
+) -> None:
+    picture: Plot = plot(graph(string), repeats=Repeats.LABELED)
+    assert len(elements(picture, "badges", "rect")) == labels
+    assert counts(picture) == expected
+
+
+@given(graphs(st.sampled_from("abcd"), max_edges=6))
+def test_labels_count_the_repeated_edges(g: Graph[str]) -> None:
+    repeated: int = sum(copies > 1 for copies in g.values())
+    picture: Plot = plot(g, repeats=Repeats.LABELED)
+    assert len(elements(picture, "badges", "rect")) == repeated
+    assert not elements(plot(g), "badges", "rect")
+    root: ET.Element = ET.fromstring(picture.svg)
+    left: float
+    top: float
+    width: float
+    height: float
+    left, top, width, height = map(float, root.attrib["viewBox"].split())
+    for badge in elements(picture, "badges", "rect"):
+        x: float = float(badge.attrib["x"])
+        y: float = float(badge.attrib["y"])
+        assert left <= x and x + float(badge.attrib["width"]) <= left + width
+        assert top <= y and y + float(badge.attrib["height"]) <= top + height
+
+
+def test_repeats_is_keyword_only() -> None:
+    with pytest.raises(TypeError):
+        plot(graph("ab"), Repeats.LABELED)  # ty: ignore[too-many-positional-arguments]
 
 
 @given(graphs())
@@ -194,6 +239,7 @@ def test_colors_follow_the_reader() -> None:
 @pytest.mark.parametrize("colors", [LIGHT, DARK], ids=["light", "dark"])
 def test_colors_have_enough_contrast(colors: dict[str, str]) -> None:
     assert contrast(colors["label"], colors["vertex"]) >= 4.5
+    assert contrast(colors["line"], colors["surface"]) >= 4.5  # The text of `×4`.
     for mark in ("line", "vertex"):
         assert contrast(colors[mark], colors["surface"]) >= 3
         assert contrast(colors[mark], colors["tint"]) >= 3

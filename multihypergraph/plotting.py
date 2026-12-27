@@ -11,6 +11,9 @@ save it with ``plot(g).save("graph.svg")``.
 - A vertex that occurs again within a hyper-edge, as ``a`` does in ``aab``, has a tinted
   loop for each extra time.
 
+With ``repeats=Repeats.LABELED``, an edge that occurs more than once is drawn once, with a
+label such as ``×4``.
+
 The vertices sit on a circle, so no three of them are on one line. The layout depends only
 on the graph, so the same graph gives the same SVG on every run.
 
@@ -19,7 +22,7 @@ A web page that includes the SVG inline can set the colors with the CSS variable
 ``--mhg-surface``, ``--mhg-line``, ``--mhg-tint``, ``--mhg-vertex`` and ``--mhg-label``.
 
 The names of vertices are drawn with the glyphs of TeX's fonts for the letters a to z and A
-to Z and for digits. Other characters use the reader's font.
+to Z, for digits and for ``×``. Other characters use the reader's font.
 """
 
 import functools
@@ -29,6 +32,7 @@ import math
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
+from enum import Enum
 from html import escape
 from importlib import resources
 from importlib.resources.abc import Traversable
@@ -69,6 +73,11 @@ PADDING: float = 21  # How far a region reaches from its vertices.
 PADDING_STEP: float = 7  # How much farther each further copy of a region reaches.
 MARGIN: float = 8
 GLYPH_SCALE: float = 0.019  # From thousandths of an em to SVG units.
+BADGE_SCALE: float = 0.015  # The same, for the smaller text of a `×4` label.
+BADGE_HEIGHT: float = 17
+# How far along a line its label sits. Not halfway, so that the labels of two lines that
+# cross at their middles stay apart.
+BADGE_PLACE: float = 0.4
 LINE_WIDTH: float = 3
 MAX_EXHAUSTIVE: int = 8
 """The most vertices for which every order around the circle is tried."""
@@ -79,6 +88,15 @@ def glyphs() -> dict[str, list]:
     """Return the width, height, depth and outline of each character that has a glyph."""
     source: Traversable = resources.files("multihypergraph").joinpath("tex_glyphs.json")
     return json.loads(source.read_text(encoding="utf-8"))["glyphs"]
+
+
+class Repeats(Enum):
+    """How `plot` draws an edge that occurs more than once."""
+
+    SEPARATE = "separate"
+    """Every copy is drawn: curves side by side, nested loops or nested outlines."""
+    LABELED = "labeled"
+    """The edge is drawn once, with a label such as ``×4``."""
 
 
 @dataclass(frozen=True)
@@ -282,6 +300,90 @@ def edge_shapes(
     return regions, []
 
 
+def outlines(word: str, at: Point, scale: float, fill: str) -> str:
+    """Return characters that have glyphs as paths, centered on ``at``."""
+    known: dict[str, list] = glyphs()
+    drawn: list[list] = [known[character] for character in word]
+    width: float = sum(g[0] for g in drawn)
+    height: float = max(g[1] for g in drawn)
+    depth: float = max(g[2] for g in drawn)
+    baseline: float = at[1] + (height - depth) * scale / 2
+    left: float = at[0] - width * scale / 2
+    paths: list[str] = []
+    for advance, _, _, outline in drawn:
+        # TeX's y axis points up.
+        paths.append(
+            f'<path {fill} d="{outline}" '
+            f'transform="translate({left:.2f} {baseline:.2f}) scale({scale} -{scale})"/>'
+        )
+        left += advance * scale
+    return "".join(paths)
+
+
+def badge(copies: int, at: Point) -> Shape:
+    """Return a label such as ``×4``, which says how often an edge occurs."""
+    word: str = f"×{copies}"
+    width: float = sum(glyphs()[c][0] for c in word) * BADGE_SCALE + 10
+    low: Point = (at[0] - width / 2, at[1] - BADGE_HEIGHT / 2)
+    element: str = (
+        f'<rect class="mhg-badge" x="{number(low[0])}" y="{number(low[1])}" '
+        f'width="{number(width)}" height="{number(BADGE_HEIGHT)}" '
+        f'rx="{number(BADGE_HEIGHT / 2)}" fill="{LIGHT["surface"]}" stroke="{LIGHT["line"]}"/>'
+    ) + outlines(word, at, BADGE_SCALE, f'class="mhg-count" fill="{LIGHT["line"]}"')
+    return Shape(element, low, (low[0] + width, low[1] + BADGE_HEIGHT))
+
+
+def sides(e: Edge[V]) -> set[frozenset[V]]:
+    """Return the sides of the region of an edge, as pairs of vertices."""
+    names: list[V] = sorted(e)
+    return {frozenset(p) for p in it.combinations(names, 2)}
+
+
+def badge_place(
+    e: Edge[V], others: list[Edge[V]], places: dict[V, tuple[Point, float]]
+) -> Point:
+    """Return where the label of a repeated edge goes, which is on the edge itself.
+
+    Args:
+        e: the edge.
+        others: the other edges of three or more vertices, counted with repeats.
+        places: the place and direction of each vertex.
+    """
+    names: list[V] = sorted(e, key=lambda v: places[v][1])
+    total: int = sum(e.values())
+    at: Point
+    angle: float
+    at, angle = places[names[0]]
+    if len(names) == 1:
+        if total == 1:  # An isolated vertex has no edge to sit on.
+            return along(at, unit(angle), dot_radius(names[0]) + 14)
+        # The far end of the outermost loop.
+        size: float = LOOP_RADIUS + extra_radius(names[0]) + (total - 2) * LOOP_STEP
+        return along(at, unit(angle), 2 * size)
+    if total == 2:
+        start: Point = places[sorted(e)[0]][0]
+        end: Point = places[sorted(e)[1]][0]
+        return (
+            start[0] + BADGE_PLACE * (end[0] - start[0]),
+            start[1] + BADGE_PLACE * (end[1] - start[1]),
+        )
+    # On the outline of the region, on a side that no other region runs along, if any.
+    around: list[tuple[V, V]] = list(zip(names, names[1:] + names[:1], strict=True))
+    taken: set[frozenset[V]] = set().union(*map(sides, others))
+    free: list[tuple[V, V]] = [s for s in around if frozenset(s) not in taken]
+    u: V
+    w: V
+    u, w = (free or around)[0]
+    first: Point = places[u][0]
+    second: Point = places[w][0]
+    dx: float = second[0] - first[0]
+    dy: float = second[1] - first[1]
+    length: float = math.hypot(dx, dy)
+    middle: Point = ((first[0] + second[0]) / 2, (first[1] + second[1]) / 2)
+    padding: float = PADDING + max(map(extra_radius, names))
+    return along(middle, (dy / length, -dx / length), padding)
+
+
 def label(name: str, at: Point) -> str:
     """Return the name of a vertex, centered on it."""
     known: dict[str, list] = glyphs()
@@ -291,22 +393,7 @@ def label(name: str, at: Point) -> str:
             f'x="{number(at[0])}" y="{number(at[1])}" '
             f'text-anchor="middle" dominant-baseline="central">{printable(name)}</text>'
         )
-    drawn: list[list] = [known[character] for character in name]
-    width: float = sum(g[0] for g in drawn)
-    height: float = max(g[1] for g in drawn)
-    depth: float = max(g[2] for g in drawn)
-    baseline: float = at[1] + (height - depth) * GLYPH_SCALE / 2
-    left: float = at[0] - width * GLYPH_SCALE / 2
-    paths: list[str] = []
-    for advance, _, _, outline in drawn:
-        # TeX's y axis points up.
-        paths.append(
-            f'<path class="mhg-name" fill="{LIGHT["label"]}" d="{outline}" '
-            f'transform="translate({left:.2f} '
-            f'{baseline:.2f}) scale({GLYPH_SCALE} -{GLYPH_SCALE})"/>'
-        )
-        left += advance * GLYPH_SCALE
-    return "".join(paths)
+    return outlines(name, at, GLYPH_SCALE, f'class="mhg-name" fill="{LIGHT["label"]}"')
 
 
 def vertex_shape(v: V, at: Point) -> Shape:
@@ -333,6 +420,9 @@ def style() -> str:
             f".mhg .mhg-edge{{stroke:{color('line', scheme)}}}"
             f".mhg .mhg-vertex{{fill:{color('vertex', scheme)}}}"
             f".mhg .mhg-name{{fill:{color('label', scheme)}}}"
+            f".mhg .mhg-badge{{fill:{color('surface', scheme)};"
+            f"stroke:{color('line', scheme)}}}"
+            f".mhg .mhg-count{{fill:{color('line', scheme)}}}"
         )
 
     return f"<style>{rules(LIGHT)}@media (prefers-color-scheme:dark){{{rules(DARK)}}}</style>"
@@ -344,11 +434,12 @@ def group(css: str, shapes: list[Shape], **attributes: str) -> str:
     return f'<g class="{css}"{text}>' + "".join(s.element for s in shapes) + "</g>"
 
 
-def plot(g: Graph[V]) -> Plot:
+def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
     """Draw a graph.
 
     Args:
         g: the graph.
+        repeats: how to draw an edge that occurs more than once.
 
     Returns:
         The picture, which a notebook shows by itself.
@@ -357,14 +448,20 @@ def plot(g: Graph[V]) -> Plot:
     counts: Counter[Edge[V]] = Counter(sorted_edges(g))
     regions: list[Shape] = []
     lines: list[Shape] = []
+    badges: list[Shape] = []
     for e, copies in counts.items():
         new_regions: list[Shape]
         new_lines: list[Shape]
-        new_regions, new_lines = edge_shapes(e, copies, places)
+        drawn: int = copies
+        if repeats is Repeats.LABELED and copies > 1:
+            drawn = 1
+            others: list[Edge[V]] = [f for f in counts if f != e and len(f) > 2]
+            badges.append(badge(copies, badge_place(e, others, places)))
+        new_regions, new_lines = edge_shapes(e, drawn, places)
         regions += new_regions
         lines += new_lines
     dots: list[Shape] = [vertex_shape(v, places[v][0]) for v in sorted(places)]
-    shapes: list[Shape] = regions + lines + dots
+    shapes: list[Shape] = regions + lines + dots + badges
     low: Point
     high: Point
     low, high = box([p for s in shapes for p in (s.low, s.high)], MARGIN)
@@ -399,6 +496,7 @@ def plot(g: Graph[V]) -> Plot:
                 stroke_width=str(LINE_WIDTH),
             ),
             group("vertices", dots, fill=LIGHT["vertex"]),
+            group("badges", badges),
         ]
     )
     return Plot(

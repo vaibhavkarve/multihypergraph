@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import TypeAlias
 
 from multihypergraph.objects import graph
-from multihypergraph.plotting import plot
+from multihypergraph.plotting import Repeats, plot
 
 HERE: Path = Path(__file__).resolve().parent
 WIDTH: int = 400
@@ -204,10 +204,16 @@ def plotted() -> str:
     return plot(graph("abc,ab,ab,ac,cc")).svg
 
 
+def plotted_labeled() -> str:
+    """Draw the same graph with its repeated edges labeled."""
+    return plot(graph("abc,ab,ab,ac,cc"), repeats=Repeats.LABELED).svg
+
+
 FIGURES: dict[str, Callable[[], str]] = {
     "kinds-of-edges": kinds_of_edges,
     "subgraph": subgraph,
     "plot": plotted,
+    "plot-labeled": plotted_labeled,
 }
 """The function that draws each figure, by file name."""
 

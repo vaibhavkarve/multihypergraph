@@ -1,5 +1,5 @@
 {
- "about": "Glyphs of the TeX font (Computer Modern) in MathJax 3.2.2, https://github.com/mathjax/MathJax, Apache License 2.0. Letters are math italic, digits upright. Each entry has the width, height and depth, in thousandths of an em, and the outline.",
+ "about": "Glyphs of the TeX font (Computer Modern) in MathJax 3.2.2, https://github.com/mathjax/MathJax, Apache License 2.0. Letters are math italic, digits and the times sign upright. Each entry has the width, height and depth, in thousandths of an em, and the outline.",
  "glyphs": {
   "0": [
    500,
@@ -372,6 +372,12 @@
    683,
    0,
    "M58 8Q58 23 64 35Q64 36 329 334T596 635L586 637Q575 637 512 637H500H476Q442 637 420 635T365 624T311 598T266 548T228 469Q227 466 226 463T224 458T223 453T222 450L221 448Q218 443 202 443Q185 443 182 453L214 561Q228 606 241 651Q249 679 253 681Q256 683 487 683H718Q723 678 723 675Q723 673 717 649Q189 54 188 52L185 49H274Q369 50 377 51Q452 60 500 100T579 247Q587 272 590 277T603 282H607Q628 282 628 271Q547 5 541 2Q538 0 300 0H124Q58 0 58 8Z"
+  ],
+  "×": [
+   778,
+   491,
+   -9,
+   "M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z"
   ]
  }
 }
