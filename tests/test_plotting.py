@@ -284,7 +284,7 @@ def test_colors_have_enough_contrast(colors: dict[str, str]) -> None:
 def listed(picture: Plot) -> str:
     """The list of edges under a picture, as text."""
     found: list[ET.Element] = ET.fromstring(picture.svg).findall(f"{SVG}g[@class='list']")
-    return found[0].attrib["aria-label"]
+    return found[0].attrib["data-edges"]
 
 
 @pytest.mark.parametrize(
