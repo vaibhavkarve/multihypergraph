@@ -5,6 +5,11 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Added
+
+- Every picture from `plotting.plot` lists the edges of the graph under it, in exponent
+  notation: `ab,ab,bc` is listed as (ab)², bc.
+
 ## 0.2.2 (2026-12-27)
 
 ### Added
