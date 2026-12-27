@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.2 (2026-12-27)
+
 ### Added
 
 - `plotting.plot` draws a graph as an SVG picture, which a notebook shows by itself and which
