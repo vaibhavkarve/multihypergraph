@@ -100,6 +100,19 @@ Each copy of a repeated edge is drawn. To draw a repeated edge once, with a labe
 <figcaption><strong>Figure 3.</strong> The picture of <code>abc,ab,ab,ac,cc</code> with labeled repeats.</figcaption>
 </figure>
 
+### The list of edges
+
+Under each picture, the edges of the graph are listed in *exponent notation*:
+
+- An edge that occurs once is written as its vertices, such as `ab`.
+- An edge that occurs more than once is written once, in parentheses. The exponent is the
+  number of copies. So `ab,ab` is listed as (ab)², and `abc,ab,ab,ac,cc` as (ab)², abc,
+  ac, cc.
+- A vertex that repeats inside an edge gets no exponent. The edge `aaaa` is listed as
+  `aaaa`, and two copies of that edge are listed as (aaaa)².
+- With integer vertices, an edge already has parentheses, so two copies of the edge of 1
+  and 2 are listed as (1,2)².
+
 The same graph always gives the same picture.
 
 ## Find a graph in another

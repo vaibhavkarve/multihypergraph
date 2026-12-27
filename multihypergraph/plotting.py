@@ -12,6 +12,11 @@ save it with ``plot(g).save("graph.svg")``.
 - A vertex that occurs more than once in a hyper-edge, as ``a`` does in ``aab`` and ``aaa``,
   has a tinted loop with one small dot for each extra time.
 
+Under the picture, the edges are listed in exponent notation. An edge that occurs more
+than once is written once, in parentheses, with the number of copies as an exponent. For
+example, the graph ``ab,ab,bc`` is listed as ``(ab)², bc``. Exponents count only copies of
+an edge: the edge ``aaaa`` is written ``aaaa``, and two copies of it are ``(aaaa)²``.
+
 With ``repeats=Repeats.LABELED``, an edge that occurs more than once is drawn once, with a
 label such as ``×4``.
 
@@ -23,7 +28,7 @@ A web page that includes the SVG inline can set the colors with the CSS variable
 ``--mhg-surface``, ``--mhg-line``, ``--mhg-tint``, ``--mhg-vertex`` and ``--mhg-label``.
 
 The names of vertices are drawn with the glyphs of TeX's fonts for the letters a to z and A
-to Z, for digits and for ``×``. Other characters use the reader's font.
+to Z, for digits, parentheses, commas and ``×``. Other characters use the reader's font.
 """
 
 import functools
@@ -82,6 +87,13 @@ BADGE_HEIGHT: float = 17
 # cross at their middles stay apart.
 BADGE_PLACE: float = 0.4
 LINE_WIDTH: float = 3
+LIST_SCALE: float = 0.016  # The same as GLYPH_SCALE, for the list of edges.
+EXPONENT_SCALE: float = 0.7  # The size of an exponent, relative to the text.
+EXPONENT_RAISE: float = 7  # How far above the text an exponent sits.
+LINE_HEIGHT: float = 22  # Of the list of edges.
+LIST_WIDTH: float = 130  # The least width that the list of edges may wrap at.
+SPACE: float = 6  # Between two edges in the list.
+SUPERSCRIPTS: dict[int, int] = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 MAX_EXHAUSTIVE: int = 8
 """The most vertices for which every order around the circle is tried."""
 
@@ -480,6 +492,118 @@ def vertex_shape(v: V, at: Point) -> Shape:
     return Shape(dot.element + label(str(v), at), dot.low, dot.high)
 
 
+# List of edges
+# =============
+class Term(NamedTuple):
+    """One edge in the list under a picture: its name, and its exponent if it has one."""
+
+    base: str
+    exponent: str
+
+
+def terms(g: Graph[V]) -> list[Term]:
+    """Return each edge of a graph once, with the number of copies as its exponent."""
+    found: list[Term] = []
+    for e, copies in Counter(sorted_edges(g)).items():
+        name: str = str(e)
+        if copies == 1:
+            found.append(Term(name, ""))
+            continue
+        # The name of an edge of numbers, such as `(1,2)`, already has parentheses.
+        base: str = name if isinstance(next(iter(e)), int) else f"({name})"
+        found.append(Term(base, str(copies)))
+    return found
+
+
+def text_width(word: str, scale: float) -> float:
+    """Return the width of a word. A character without a glyph counts as a wide letter."""
+    known: dict[str, list] = glyphs()
+    return sum(known[c][0] if c in known else 600 for c in word) * scale
+
+
+def term_width(term: Term) -> float:
+    """Return the width of an edge in the list, without the comma after it."""
+    return text_width(term.base, LIST_SCALE) + text_width(
+        term.exponent, LIST_SCALE * EXPONENT_SCALE
+    )
+
+
+def rows_of_terms(listed: list[Term], width: float) -> list[list[Term]]:
+    """Break the list of edges into lines that are at most ``width`` wide, if they can be."""
+    comma: float = text_width(",", LIST_SCALE)
+    rows: list[list[Term]] = []
+    used: float = 0
+    for term in listed:
+        size: float = term_width(term) + comma
+        if rows and used + SPACE + size <= width:
+            rows[-1].append(term)
+            used += SPACE + size
+        else:
+            rows.append([term])
+            used = size
+    return rows
+
+
+def word_shape(word: str, left: float, baseline: float, scale: float) -> str:
+    """Return a word that starts at ``left``: as glyphs if it has them, else as text."""
+    known: dict[str, list] = glyphs()
+    fill: str = f'fill="{LIGHT["line"]}"'
+    if any(character not in known for character in word):
+        return (
+            f'<text class="mhg-list" {fill} x="{number(left)}" y="{number(baseline)}" '
+            f'font-size="{number(1000 * scale)}" '
+            f'textLength="{number(text_width(word, scale))}" '
+            f'lengthAdjust="spacingAndGlyphs">{printable(word)}</text>'
+        )
+    paths: list[str] = []
+    for character in word:
+        advance: float
+        outline: str
+        advance, _, _, outline = known[character]
+        # TeX's y axis points up.
+        paths.append(
+            f'<path class="mhg-list" {fill} d="{outline}" '
+            f'transform="translate({left:.2f} {baseline:.2f}) scale({scale} -{scale})"/>'
+        )
+        left += advance * scale
+    return "".join(paths)
+
+
+def edge_list(g: Graph[V], low: Point, high: Point) -> Shape:
+    """Return the list of edges, centered under the box from ``low`` to ``high``."""
+    listed: list[Term] = terms(g)
+    rows: list[list[Term]] = rows_of_terms(listed, max(high[0] - low[0], LIST_WIDTH))
+    comma: float = text_width(",", LIST_SCALE)
+    center: float = (low[0] + high[0]) / 2
+    parts: list[str] = []
+    widest: float = 0
+    remaining: int = len(listed)
+    for i, row in enumerate(rows):
+        baseline: float = high[1] + LINE_HEIGHT * (i + 0.8)
+        width: float = sum(map(term_width, row)) + SPACE * (len(row) - 1)
+        # Every edge but the last one of the list has a comma after it.
+        width += comma * (len(row) if remaining > len(row) else len(row) - 1)
+        widest = max(widest, width)
+        left: float = center - width / 2
+        for term in row:
+            parts.append(word_shape(term.base, left, baseline, LIST_SCALE))
+            left += text_width(term.base, LIST_SCALE)
+            if term.exponent:
+                small: float = LIST_SCALE * EXPONENT_SCALE
+                parts.append(word_shape(term.exponent, left, baseline - EXPONENT_RAISE, small))
+                left += text_width(term.exponent, small)
+            remaining -= 1
+            if remaining:
+                parts.append(word_shape(",", left, baseline, LIST_SCALE))
+                left += comma + SPACE
+    written: str = ", ".join(t.base + t.exponent.translate(SUPERSCRIPTS) for t in listed)
+    element: str = (
+        f'<g class="list" aria-label="{printable(written)}">' + "".join(parts) + "</g>"
+    )
+    bottom: float = high[1] + LINE_HEIGHT * len(rows)
+    return Shape(element, (center - widest / 2, high[1]), (center + widest / 2, bottom))
+
+
 # Picture
 # =======
 def style() -> str:
@@ -500,7 +624,7 @@ def style() -> str:
             f".mhg .mhg-name{{fill:{color('label', scheme)}}}"
             f".mhg .mhg-badge{{fill:{color('surface', scheme)};"
             f"stroke:{color('line', scheme)}}}"
-            f".mhg .mhg-count{{fill:{color('line', scheme)}}}"
+            f".mhg .mhg-count,.mhg .mhg-list{{fill:{color('line', scheme)}}}"
         )
 
     return f"<style>{rules(LIGHT)}@media (prefers-color-scheme:dark){{{rules(DARK)}}}</style>"
@@ -513,7 +637,7 @@ def group(css: str, shapes: list[Shape], **attributes: str) -> str:
 
 
 def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
-    """Draw a graph.
+    """Draw a graph, with its edges listed under the picture.
 
     Args:
         g: the graph.
@@ -546,7 +670,9 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
     shapes: list[Shape] = regions + lines + marks + dots + badges
     low: Point
     high: Point
-    low, high = box([p for s in shapes for p in (s.low, s.high)], MARGIN)
+    low, high = box([p for s in shapes for p in (s.low, s.high)], 0)
+    listing: Shape = edge_list(g, low, high)
+    low, high = box([low, high, listing.low, listing.high], MARGIN)
     width: str = number(high[0] - low[0])
     height: str = number(high[1] - low[1])
     title: str = printable(f"The graph {g}")
@@ -580,6 +706,7 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
             group("marks", marks, fill=LIGHT["vertex"]),
             group("vertices", dots, fill=LIGHT["vertex"]),
             group("badges", badges),
+            listing.element,
         ]
     )
     return Plot(

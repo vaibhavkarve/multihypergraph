@@ -131,9 +131,11 @@ def test_different_graphs_look_different(
     for count in range(1, max_edges + 1):
         for chosen in it.combinations_with_replacement(edges, count):
             string: str = ",".join(chosen)
-            # The title names the graph, so compare only what is drawn.
+            # The title and the list name the graph, so compare only what is drawn.
             svg: str = plot(graph(string), repeats=repeats).svg
-            drawn: str = re.sub("<title>.*</title>", "", svg)
+            drawn: str = re.sub('<title>.*</title>|<g class="list".*?</g>', "", svg)
+            # The list widens some pictures, so leave out the size of the picture too.
+            drawn = re.sub(r'<svg [^>]*>|<rect class="mhg-surface"[^>]*/>', "", drawn)
             assert seen.setdefault(drawn, string) == string
 
 
@@ -277,3 +279,47 @@ def test_colors_have_enough_contrast(colors: dict[str, str]) -> None:
     for mark in ("line", "vertex"):
         assert contrast(colors[mark], colors["surface"]) >= 3
         assert contrast(colors[mark], colors["tint"]) >= 3
+
+
+def listed(picture: Plot) -> str:
+    """The list of edges under a picture, as text."""
+    found: list[ET.Element] = ET.fromstring(picture.svg).findall(f"{SVG}g[@class='list']")
+    return found[0].attrib["aria-label"]
+
+
+@pytest.mark.parametrize(
+    ("g", "expected"),
+    [
+        (graph("a"), "a"),
+        (graph("ab,ab"), "(ab)²"),
+        (graph("bc,ab,ab,c"), "(ab)², bc, c"),
+        (graph("aab,aab,aab"), "(aab)³"),
+        (graph("aaaa"), "aaaa"),  # A vertex that repeats in an edge gets no exponent.
+        (graph("aaaa,aaaa"), "(aaaa)²"),
+        (graph(",".join(["ab"] * 12)), "(ab)¹²"),
+        (graph([[1, 2], [1, 2], [300]]), "(1,2)², (300)"),
+        (graph("α,α"), "(α)²"),
+    ],
+)
+def test_edges_are_listed_with_exponents(g: Graph, expected: str) -> None:
+    for repeats in Repeats:
+        assert listed(plot(g, repeats=repeats)) == expected
+
+
+@given(graphs())
+@example(graph("abc,abd,abe,acd,ace,ade,bcd,bce,bde,cde,abcde,abcd"))
+def test_list_is_inside_the_picture(g: Graph[str]) -> None:
+    root: ET.Element = ET.fromstring(plot(g).svg)
+    left: float
+    top: float
+    width: float
+    height: float
+    left, top, width, height = map(float, root.attrib["viewBox"].split())
+    for glyph in root.findall(f"{SVG}g[@class='list']/{SVG}path"):
+        x: float
+        y: float
+        x, y = map(
+            float,
+            re.findall(r"translate\(([-\d.]+) ([-\d.]+)\)", glyph.attrib["transform"])[0],
+        )
+        assert left <= x < left + width and top <= y < top + height
