@@ -1,7 +1,7 @@
 """Draw the figures of the docs' user guide as SVG files, next to this script.
 
 Run it with ``just figures``. The guide includes the SVG files inline, so the figures take
-their fonts from the site and their colours from ``docs/stylesheets/figures.css``, in light
+their fonts from the site and their colors from ``docs/stylesheets/figures.css``, in light
 and in dark mode.
 
 Every figure is 400 units wide, about the width of a phone. So text of 13.5 units is
@@ -39,7 +39,7 @@ def svg(height: int, label: str, *parts: str) -> str:
 
 
 def text(x: float, y: float, words: str, css: str = "", anchor: str = "middle") -> str:
-    """Draw a line of text that is centred vertically on ``y``."""
+    """Draw a line of text that is centered vertically on ``y``."""
     return f'<text x="{x:g}" y="{y + 5:g}" text-anchor="{anchor}" class="{css}">{words}</text>'
 
 

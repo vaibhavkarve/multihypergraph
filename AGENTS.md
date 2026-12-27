@@ -64,9 +64,13 @@ whatever makes it.
 - `# pragma: no cover` has no effect here. Only `@overload` stubs, which never run, and
   `if __name__ == "__main__":` blocks are excluded from coverage, so keep those to one call.
 
+## Spelling
+
+- Use American spelling in code, comments and docs: "color", "behavior", "center".
+
 ## Tests
 
-- Test public behaviour and invariants.
+- Test public behavior and invariants.
 - 100% line and branch coverage of all Python code is enforced on every run: the library, the
   tests, the benchmarks, the scripts and the code that draws the figures. New code needs
   a test for every branch.
