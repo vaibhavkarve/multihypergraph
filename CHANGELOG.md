@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.3 (2026-12-27)
+
 ### Added
 
 - Every picture from `plotting.plot` lists the edges of the graph under it, in exponent
