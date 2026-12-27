@@ -371,6 +371,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#draw-a-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Draw a graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#find-a-graph-in-another" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -544,6 +555,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plotting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -647,6 +686,17 @@
     <span class="md-ellipsis">
       
         Write a graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#draw-a-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Draw a graph
       
     </span>
   </a>
@@ -758,6 +808,43 @@ and of the vertices in an edge, does not matter.</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">str</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ba,cab,ab"</span><span class="p">))</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="go">'ab,ab,abc'</span>
 </code></pre></div>
+<h2 id="draw-a-graph">Draw a graph</h2>
+<p><code>plot</code> draws a graph. A notebook shows the picture by itself. Elsewhere, save the picture as an
+SVG file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plot</span><span class="p">,</span> <span class="n">plot</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">picture</span><span class="p">:</span> <span class="n">Plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"abc,ab,ab,ac,cc"</span><span class="p">))</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">picture</span><span class="o">.</span><span class="n">svg</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"&lt;svg"</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="go">True</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>picture.save("graph.svg")
+</code></pre></div>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" class="mhg" role="img" width="193.7" height="170.5" viewBox="-104.1 -99 193.7 170.5"><title>The graph ab,ab,abc,ac,cc</title><style>.mhg .mhg-surface{fill:var(--mhg-surface,#ffffff)}.mhg .mhg-region{fill:var(--mhg-tint,#d6e4f7);stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-edge{stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-vertex,.mhg .mhg-mark{fill:var(--mhg-vertex,#b8480a)}.mhg .mhg-name{fill:var(--mhg-label,#ffffff)}.mhg .mhg-badge{fill:var(--mhg-surface,#ffffff);stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-count{fill:var(--mhg-line,#1f69c4)}@media (prefers-color-scheme:dark){.mhg .mhg-surface{fill:var(--mhg-surface,#1e2129)}.mhg .mhg-region{fill:var(--mhg-tint,#1d3a5f);stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-edge{stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-vertex,.mhg .mhg-mark{fill:var(--mhg-vertex,#ea7436)}.mhg .mhg-name{fill:var(--mhg-label,#12161c)}.mhg .mhg-badge{fill:var(--mhg-surface,#1e2129);stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-count{fill:var(--mhg-line,#4a9bf0)}}</style><rect class="mhg-surface" x="-104.1" y="-99" width="193.7" height="170.5" rx="8" fill="#ffffff"/><g class="regions"><path class="mhg-region" d="M18.2 -80.5L78.8 24.5A21 21 0 0 1 60.6 56L-60.6 56A21 21 0 0 1 -78.8 24.5L-18.2 -80.5A21 21 0 0 1 18.2 -80.5Z" fill="#d6e4f7" fill-opacity="0.6" stroke="#1f69c4" stroke-width="3"/></g><g class="edges" fill="none" stroke="#1f69c4" stroke-width="3"><path class="mhg-edge" d="M0 -70Q15.6 -9 60.6 35"/><path class="mhg-edge" d="M0 -70Q45 -26 60.6 35"/><path class="mhg-edge" d="M0 -70Q-30.3 -17.5 -60.6 35"/><circle class="mhg-edge" cx="-77.1" cy="44.5" r="19"/></g><g class="marks" fill="#b8480a"></g><g class="vertices" fill="#b8480a"><circle class="mhg-vertex" cx="0" cy="-70" r="13"/><path class="mhg-name" fill="#ffffff" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z" transform="translate(-5.03 -65.91) scale(0.019 -0.019)"/><circle class="mhg-vertex" cx="60.6" cy="35" r="13"/><path class="mhg-name" fill="#ffffff" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z" transform="translate(56.55 41.49) scale(0.019 -0.019)"/><circle class="mhg-vertex" cx="-60.6" cy="35" r="13"/><path class="mhg-name" fill="#ffffff" d="M34 159Q34 268 120 355T306 442Q362 442 394 418T427 355Q427 326 408 306T360 285Q341 285 330 295T319 325T330 359T352 380T366 386H367Q367 388 361 392T340 400T306 404Q276 404 249 390Q228 381 206 359Q162 315 142 235T121 119Q121 73 147 50Q169 26 205 26H209Q321 26 394 111Q403 121 406 121Q410 121 419 112T429 98T420 83T391 55T346 25T282 0T202 -11Q127 -11 81 37T34 159Z" transform="translate(-64.74 39.09) scale(0.019 -0.019)"/></g><g class="badges"></g></svg>
+
+<figcaption><strong>Figure 2.</strong> The picture of <code>abc,ab,ab,ac,cc</code>.</figcaption>
+</figure>
+
+<ul>
+<li>A hyper-edge is a tinted region around its vertices. A repeated hyper-edge has one outline
+  for each copy.</li>
+<li>An edge with two vertices is a line. Repeated edges are curves side by side.</li>
+<li>A loop is a circle with the vertex on its circumference.</li>
+<li>In a collapsed edge such as <code>aab</code> or <code>aaa</code>, the vertex <code>a</code> has a tinted loop. The loop has
+  one small dot for each extra time that <code>a</code> occurs in the edge.</li>
+<li>A vertex on its own, <code>a</code>, has a ring if the vertex is also in another edge.</li>
+</ul>
+<p>Each copy of a repeated edge is drawn. To draw a repeated edge once, with a label such as
+<code>×4</code>, pass <code>repeats=Repeats.LABELED</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">Repeats</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">labeled</span><span class="p">:</span> <span class="n">Plot</span> <span class="o">=</span> <span class="n">plot</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,ab,ab,ab"</span><span class="p">),</span> <span class="n">repeats</span><span class="o">=</span><span class="n">Repeats</span><span class="o">.</span><span class="n">LABELED</span><span class="p">)</span>
+</code></pre></div>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" class="mhg" role="img" width="193.7" height="170.5" viewBox="-104.1 -99 193.7 170.5"><title>The graph ab,ab,abc,ac,cc</title><style>.mhg .mhg-surface{fill:var(--mhg-surface,#ffffff)}.mhg .mhg-region{fill:var(--mhg-tint,#d6e4f7);stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-edge{stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-vertex,.mhg .mhg-mark{fill:var(--mhg-vertex,#b8480a)}.mhg .mhg-name{fill:var(--mhg-label,#ffffff)}.mhg .mhg-badge{fill:var(--mhg-surface,#ffffff);stroke:var(--mhg-line,#1f69c4)}.mhg .mhg-count{fill:var(--mhg-line,#1f69c4)}@media (prefers-color-scheme:dark){.mhg .mhg-surface{fill:var(--mhg-surface,#1e2129)}.mhg .mhg-region{fill:var(--mhg-tint,#1d3a5f);stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-edge{stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-vertex,.mhg .mhg-mark{fill:var(--mhg-vertex,#ea7436)}.mhg .mhg-name{fill:var(--mhg-label,#12161c)}.mhg .mhg-badge{fill:var(--mhg-surface,#1e2129);stroke:var(--mhg-line,#4a9bf0)}.mhg .mhg-count{fill:var(--mhg-line,#4a9bf0)}}</style><rect class="mhg-surface" x="-104.1" y="-99" width="193.7" height="170.5" rx="8" fill="#ffffff"/><g class="regions"><path class="mhg-region" d="M18.2 -80.5L78.8 24.5A21 21 0 0 1 60.6 56L-60.6 56A21 21 0 0 1 -78.8 24.5L-18.2 -80.5A21 21 0 0 1 18.2 -80.5Z" fill="#d6e4f7" fill-opacity="0.6" stroke="#1f69c4" stroke-width="3"/></g><g class="edges" fill="none" stroke="#1f69c4" stroke-width="3"><path class="mhg-edge" d="M0 -70Q30.3 -17.5 60.6 35"/><path class="mhg-edge" d="M0 -70Q-30.3 -17.5 -60.6 35"/><circle class="mhg-edge" cx="-77.1" cy="44.5" r="19"/></g><g class="marks" fill="#b8480a"></g><g class="vertices" fill="#b8480a"><circle class="mhg-vertex" cx="0" cy="-70" r="13"/><path class="mhg-name" fill="#ffffff" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z" transform="translate(-5.03 -65.91) scale(0.019 -0.019)"/><circle class="mhg-vertex" cx="60.6" cy="35" r="13"/><path class="mhg-name" fill="#ffffff" d="M73 647Q73 657 77 670T89 683Q90 683 161 688T234 694Q246 694 246 685T212 542Q204 508 195 472T180 418L176 399Q176 396 182 402Q231 442 283 442Q345 442 383 396T422 280Q422 169 343 79T173 -11Q123 -11 82 27T40 150V159Q40 180 48 217T97 414Q147 611 147 623T109 637Q104 637 101 637H96Q86 637 83 637T76 640T73 647ZM336 325V331Q336 405 275 405Q258 405 240 397T207 376T181 352T163 330L157 322L136 236Q114 150 114 114Q114 66 138 42Q154 26 178 26Q211 26 245 58Q270 81 285 114T318 219Q336 291 336 325Z" transform="translate(56.55 41.49) scale(0.019 -0.019)"/><circle class="mhg-vertex" cx="-60.6" cy="35" r="13"/><path class="mhg-name" fill="#ffffff" d="M34 159Q34 268 120 355T306 442Q362 442 394 418T427 355Q427 326 408 306T360 285Q341 285 330 295T319 325T330 359T352 380T366 386H367Q367 388 361 392T340 400T306 404Q276 404 249 390Q228 381 206 359Q162 315 142 235T121 119Q121 73 147 50Q169 26 205 26H209Q321 26 394 111Q403 121 406 121Q410 121 419 112T429 98T420 83T391 55T346 25T282 0T202 -11Q127 -11 81 37T34 159Z" transform="translate(-64.74 39.09) scale(0.019 -0.019)"/></g><g class="badges"><rect class="mhg-badge" x="9.7" y="-36.5" width="29.2" height="17" rx="8.5" fill="#ffffff" stroke="#1f69c4"/><path class="mhg-count" fill="#1f69c4" d="M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z" transform="translate(14.66 -23.00) scale(0.015 -0.015)"/><path class="mhg-count" fill="#1f69c4" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(26.33 -23.00) scale(0.015 -0.015)"/></g></svg>
+
+<figcaption><strong>Figure 3.</strong> The picture of <code>abc,ab,ab,ac,cc</code> with labeled repeats.</figcaption>
+</figure>
+
+<p>The same graph always gives the same picture.</p>
 <h2 id="find-a-graph-in-another">Find a graph in another</h2>
 <p>A <strong>vertexmap</strong> sends each vertex of one graph to a vertex of another. It is a dictionary. A
 <strong>morphism</strong> is a vertexmap that sends different vertices to different vertices, and edges to
@@ -787,43 +874,43 @@ enough.</p>
 <circle cx="355" cy="172" r="13" class="neutral"/><path d="M580 385Q580 406 599 424T641 443Q659 443 674 425T690 368Q690 339 671 253Q656 197 644 161T609 80T554 12T482 -11Q438 -11 404 5T355 48Q354 47 352 44Q311 -11 252 -11Q226 -11 202 -5T155 14T118 53T104 116Q104 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Q21 293 29 315T52 366T96 418T161 441Q204 441 227 416T250 358Q250 340 217 250T184 111Q184 65 205 46T258 26Q301 26 334 87L339 96V119Q339 122 339 128T340 136T341 143T342 152T345 165T348 182T354 206T362 238T373 281Q402 395 406 404Q419 431 449 431Q468 431 475 421T483 402Q483 389 454 274T422 142Q420 131 420 107V100Q420 85 423 71T442 42T487 26Q558 26 600 148Q609 171 620 213T632 273Q632 306 619 325T593 357T580 385Z" class="on" transform="translate(348.6 176.0) scale(0.018 -0.018)"/>
 </svg>
 
-<figcaption><strong>Figure 2.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
+<figcaption><strong>Figure 4.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
 </figure>
 
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">Morphism</span><span class="p">,</span> <span class="n">isomorphism</span><span class="p">,</span> <span class="n">subgraph</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="p">:</span> <span class="n">Morphism</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"aa,ab,bc"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xx,xy,yz,zw"</span><span class="p">))</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="go">[('a', 'x'), ('b', 'y'), ('c', 'z')]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">Morphism</span><span class="p">,</span> <span class="n">isomorphism</span><span class="p">,</span> <span class="n">subgraph</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="p">:</span> <span class="n">Morphism</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"aa,ab,bc"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xx,xy,yz,zw"</span><span class="p">))</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="go">[('a', 'x'), ('b', 'y'), ('c', 'z')]</span>
 </code></pre></div>
 <p>If there is no such morphism, then the result is empty. An empty result counts as false.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xy"</span><span class="p">))</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="go">{}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xy"</span><span class="p">))</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="go">{}</span>
 </code></pre></div>
 <p>If there are several, then <code>subgraph</code> returns one of them. Which one can change from run to
 run. <code>subgraphs</code> lists them all.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">subgraphs</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">subgraphs</span><span class="p">(</span><span class="n">graph</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]),</span> <span class="n">graph</span><span class="p">([[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]]))))</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="go">4</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">subgraphs</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">subgraphs</span><span class="p">(</span><span class="n">graph</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]),</span> <span class="n">graph</span><span class="p">([[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]]))))</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="go">4</span>
 </code></pre></div>
 <h2 id="compare-two-graphs">Compare two graphs</h2>
 <p>Two graphs are <strong>isomorphic</strong> if they are the same up to the names of their vertices.
 <code>isomorphism</code> returns the renaming, or an empty morphism if there is none.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isomorphism</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc,ca"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xy,yz,zx"</span><span class="p">)))</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="go">True</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isomorphism</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc,ca"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">)))</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="go">False</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isomorphism</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc,ca"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xy,yz,zx"</span><span class="p">)))</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="go">True</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isomorphism</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc,ca"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">)))</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="go">False</span>
 </code></pre></div>
 <p>The searches try every map between the vertices. This is fast for a few vertices, but the
 time grows quickly with more.</p>
 <h2 id="check-or-list-maps">Check or list maps</h2>
 <p>To check a map of your own, use <code>is_vertexmap</code>, <code>is_injective</code> or <code>is_morphism</code>. Each
 returns <code>True</code>, or the first reason why the check fails.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_vertexmaps</span><span class="p">,</span> <span class="n">is_morphism</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">swap</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">}</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">))</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="go">True</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab,a"</span><span class="p">))</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="go">UnmatchedEdge(edge=edge('a'), image=edge('b'))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_vertexmaps</span><span class="p">,</span> <span class="n">is_morphism</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">swap</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">}</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">))</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="go">True</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab,a"</span><span class="p">))</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="go">UnmatchedEdge(edge=edge('a'), image=edge('b'))</span>
 </code></pre></div>
 <p>Here, the edge <code>a</code> goes to <code>b</code>, which is not an edge of the graph. A reason counts as false,
 so you can use a check in an <code>if</code> statement.</p>
@@ -865,10 +952,10 @@ so you can use a check in an <code>if</code> statement.</p>
 </table>
 <p><code>generate_vertexmaps</code> lists the maps between two graphs. By default, it lists only the maps
 that send different vertices to different vertices.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">))))</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="go">6</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">),</span> <span class="n">injective</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="go">9</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">))))</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="go">6</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">),</span> <span class="n">injective</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="go">9</span>
 </code></pre></div>
 
 
@@ -890,7 +977,7 @@ that send different vertices to different vertices.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 26, 2026 03:29:47 UTC">December 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 10:47:44 UTC">December 27, 2026</span>
   </span>
 
     
