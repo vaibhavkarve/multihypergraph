@@ -5,6 +5,11 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Fixed
+
+- A plot that is included in a web page no longer fails accessibility checks. The list of edges
+  used an attribute that ARIA does not allow on its element.
+
 ## 0.2.3 (2026-12-27)
 
 ### Added

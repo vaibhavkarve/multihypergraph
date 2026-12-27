@@ -598,7 +598,7 @@ def edge_list(g: Graph[V], low: Point, high: Point) -> Shape:
                 left += comma + SPACE
     written: str = ", ".join(t.base + t.exponent.translate(SUPERSCRIPTS) for t in listed)
     element: str = (
-        f'<g class="list" aria-label="{printable(written)}">' + "".join(parts) + "</g>"
+        f'<g class="list" data-edges="{printable(written)}">' + "".join(parts) + "</g>"
     )
     bottom: float = high[1] + LINE_HEIGHT * len(rows)
     return Shape(element, (center - widest / 2, high[1]), (center + widest / 2, bottom))
