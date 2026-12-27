@@ -83,7 +83,9 @@ picture.save("graph.svg")
   for each copy.
 - An edge with two vertices is a line. Repeated edges are curves side by side.
 - A loop is a circle with the vertex on its circumference.
-- In a collapsed edge such as `aab`, the vertex `a` has a tinted loop.
+- In a collapsed edge such as `aab` or `aaa`, the vertex `a` has a tinted loop. The loop has
+  one small dot for each extra time that `a` occurs in the edge.
+- A vertex on its own, `a`, has a ring if the vertex is also in another edge.
 
 Each copy of a repeated edge is drawn. To draw a repeated edge once, with a label such as
 `×4`, pass `repeats=Repeats.LABELED`.

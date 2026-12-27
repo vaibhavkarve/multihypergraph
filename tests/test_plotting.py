@@ -1,5 +1,6 @@
 """Tests of `multihypergraph.plotting`."""
 
+import itertools as it
 import math
 import os
 import re
@@ -52,9 +53,10 @@ def counts(picture: Plot) -> tuple[int, int, int, int]:
         ("abc,abc", (3, 0, 0, 2)),
         ("abcd", (4, 0, 0, 1)),
         ("aab", (2, 0, 0, 2)),  # A region and one tinted loop.
-        ("aab,aab", (2, 0, 0, 3)),  # Two regions and one tinted loop.
-        ("aaa", (1, 0, 0, 2)),
-        ("aaa,aaa", (1, 0, 0, 4)),
+        ("aab,aab", (2, 0, 0, 4)),
+        ("aaaa", (1, 0, 0, 1)),  # One tinted loop, however often the vertex occurs.
+        ("aaa,aaa", (1, 0, 0, 2)),
+        ("a,ab", (2, 1, 1, 0)),  # A ring, since the dot of a is also an end of ab.
     ],
 )
 def test_each_kind_of_edge_has_its_shapes(
@@ -71,7 +73,9 @@ def test_each_kind_of_edge_has_its_shapes(
         ("aa,aa,aa", 1, (1, 0, 1, 0)),
         ("abc,abc,abd,abd", 2, (4, 0, 0, 2)),
         ("aab,aab", 1, (2, 0, 0, 2)),
-        ("aaa,aaa", 1, (1, 0, 0, 2)),
+        ("aaa,aaa", 1, (1, 0, 0, 1)),
+        ("aaaa,aaaa", 1, (1, 0, 0, 1)),
+        ("a,a,ab", 1, (2, 1, 1, 0)),
         ("abc,abc,abd,acd,bcd", 1, (4, 0, 0, 4)),  # No side is free for the label.
         ("abc,ab", 0, (3, 1, 0, 1)),
     ],
@@ -101,6 +105,36 @@ def test_labels_count_the_repeated_edges(g: Graph[str]) -> None:
         y: float = float(badge.attrib["y"])
         assert left <= x and x + float(badge.attrib["width"]) <= left + width
         assert top <= y and y + float(badge.attrib["height"]) <= top + height
+
+
+@pytest.mark.parametrize(
+    ("string", "expected"),
+    [("aa", 0), ("aab", 1), ("aaa", 2), ("aaaaa", 4), ("aaa,aaa", 4), ("aaabb", 3)],
+)
+def test_one_dot_for_each_extra_time(string: str, expected: int) -> None:
+    assert len(elements(plot(graph(string)), "marks", "circle")) == expected
+
+
+@pytest.mark.parametrize("repeats", list(Repeats))
+@pytest.mark.parametrize(
+    ("names", "max_size", "max_edges"), [("a", 6, 4), ("ab", 4, 3), ("abc", 3, 3)]
+)
+def test_different_graphs_look_different(
+    names: str, max_size: int, max_edges: int, repeats: Repeats
+) -> None:
+    edges: list[str] = [
+        "".join(e)
+        for size in range(1, max_size + 1)
+        for e in it.combinations_with_replacement(names, size)
+    ]
+    seen: dict[str, str] = {}
+    for count in range(1, max_edges + 1):
+        for chosen in it.combinations_with_replacement(edges, count):
+            string: str = ",".join(chosen)
+            # The title names the graph, so compare only what is drawn.
+            svg: str = plot(graph(string), repeats=repeats).svg
+            drawn: str = re.sub("<title>.*</title>", "", svg)
+            assert seen.setdefault(drawn, string) == string
 
 
 def test_repeats_is_keyword_only() -> None:

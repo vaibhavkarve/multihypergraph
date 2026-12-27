@@ -3,13 +3,14 @@
 `plot` takes a `Graph` and returns a `Plot`, which a notebook shows by itself. Elsewhere,
 save it with ``plot(g).save("graph.svg")``.
 
-- A vertex is a dot with its name in it.
+- A vertex is a dot with its name in it. An edge of that vertex alone, such as ``a``, is a
+  ring around the dot if the vertex is also in another edge. Each further copy adds a ring.
 - An edge of two different vertices is a line. Repeated edges are curves side by side.
 - A loop is a circle with the vertex on its circumference. Repeated loops are nested.
 - A hyper-edge is a tinted region around its vertices. Repeated hyper-edges are nested
   outlines.
-- A vertex that occurs again within a hyper-edge, as ``a`` does in ``aab``, has a tinted
-  loop for each extra time.
+- A vertex that occurs more than once in a hyper-edge, as ``a`` does in ``aab`` and ``aaa``,
+  has a tinted loop with one small dot for each extra time.
 
 With ``repeats=Repeats.LABELED``, an edge that occurs more than once is drawn once, with a
 label such as ``×4``.
@@ -30,7 +31,7 @@ import itertools as it
 import json
 import math
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from enum import Enum
 from html import escape
@@ -68,7 +69,9 @@ MIN_LAYOUT_RADIUS: float = 70
 HALF_CHORD: float = 38  # Half the least distance between neighbors on the circle.
 EDGE_GAP: float = 17  # Between repeated edges, at their middles.
 LOOP_RADIUS: float = 19
-LOOP_STEP: float = 7  # How much larger each further loop at a vertex is.
+LOOP_STEP: float = 9  # How much larger each further loop at a vertex is.
+CROWDED_STEP: float = 3  # How much larger a loop is for each dot after the third.
+MARK_RADIUS: float = 4.5  # Of the small dot that shows that a vertex occurs again.
 PADDING: float = 21  # How far a region reaches from its vertices.
 PADDING_STEP: float = 7  # How much farther each further copy of a region reaches.
 MARGIN: float = 8
@@ -264,40 +267,166 @@ def line(start: Point, end: Point, offset: float) -> Shape:
     return Shape(element, *box([start, along(middle, normal, offset), end], LINE_WIDTH))
 
 
+class Drawing(NamedTuple):
+    """The shapes of one edge, and where a label of it goes."""
+
+    regions: list[Shape]
+    lines: list[Shape]
+    marks: list[Shape]
+    anchor: Point
+
+
+def reserve(used: dict[frozenset, float], key: frozenset, least: float, step: float) -> float:
+    """Return a size for a loop or a region that no other one with the same key has.
+
+    Args:
+        used: the largest size taken so far for each key, which this function updates.
+        key: the vertices that the shape goes around.
+        least: the smallest size that the shape may have.
+        step: how much larger than the largest one so far the shape has to be.
+    """
+    size: float = max(least, used.get(key, least - step) + step)
+    used[key] = size
+    return size
+
+
+def single_vertex_shapes(
+    e: Edge[V],
+    copies: int,
+    places: dict[V, tuple[Point, float]],
+    used: dict[frozenset, float],
+) -> Drawing:
+    """Return the shapes of an edge ``a`` or ``aa``, which occurs ``copies`` times."""
+    v: V = next(iter(e))
+    at: Point
+    angle: float
+    at, angle = places[v]
+    if sum(e.values()) == 1:
+        radii: list[float] = [dot_radius(v) + 5 * (i + 1) for i in range(copies)]
+        rings: list[Shape] = [disc(at, radius, "mhg-edge") for radius in radii]
+        return Drawing([], rings, [], along(at, unit(angle), dot_radius(v) + 19))
+    least: float = LOOP_RADIUS + extra_radius(v)
+    sizes: list[float] = [
+        reserve(used, frozenset([v]), least, LOOP_STEP) for _ in range(copies)
+    ]
+    loops: list[Shape] = [loop(at, angle, size, "mhg-edge") for size in sizes]
+    return Drawing([], loops, [], along(at, unit(angle), 2 * sizes[-1]))
+
+
+def collapsed_loop(
+    v: V, extra: int, place: tuple[Point, float], used: dict[frozenset, float]
+) -> tuple[Shape, list[Shape], Point]:
+    """Return the tinted loop of a vertex that occurs ``extra`` more times in an edge.
+
+    The loop has a small dot for each of those times, spread evenly with the vertex. Also
+    return a place on the loop that is free of dots, for a label.
+    """
+    at: Point
+    angle: float
+    at, angle = place
+    least: float = LOOP_RADIUS + extra_radius(v) + CROWDED_STEP * max(0, extra - 2)
+    size: float = reserve(used, frozenset([v]), least, LOOP_STEP)
+    center: Point = along(at, unit(angle), size)
+    turn: float = 2 * math.pi / (extra + 1)
+    marks: list[Shape] = [
+        disc(along(center, unit(angle + math.pi + i * turn), size), MARK_RADIUS, "mhg-mark")
+        for i in range(1, extra + 1)
+    ]
+    # The point opposite the vertex has a dot if the vertex occurs an even number of times.
+    free: float = angle + (turn / 2 if extra % 2 else 0)
+    return loop(at, angle, size, "mhg-region"), marks, along(center, unit(free), size)
+
+
+def clockwise_sides(
+    names: Iterable[V], places: dict[V, tuple[Point, float]]
+) -> list[tuple[V, V]]:
+    """Return the sides of the region around vertices, each from its first end clockwise."""
+    around: list[V] = sorted(names, key=lambda v: places[v][1])
+    return list(zip(around, around[1:] + around[:1], strict=True))
+
+
+def side_middle(
+    names: list[V], others: list[Edge[V]], places: dict[V, tuple[Point, float]], padding: float
+) -> Point:
+    """Return the middle of a side of a region, on its outline.
+
+    Take a side that no other region runs along, if there is one.
+
+    Args:
+        names: the vertices of the region, in clockwise order.
+        others: the other edges of three or more vertices, counted with repeats.
+        places: the place and direction of each vertex.
+        padding: how far the region reaches from its vertices.
+    """
+    around: list[tuple[V, V]] = clockwise_sides(names, places)
+    # A side has a direction: a region on two vertices has a side on each side of its middle.
+    taken: set[tuple[V, V]] = {
+        side for other in others for side in clockwise_sides(other, places)
+    }
+    free: list[tuple[V, V]] = [side for side in around if side not in taken]
+    u: V
+    w: V
+    u, w = (free or around)[0]
+    first: Point = places[u][0]
+    second: Point = places[w][0]
+    dx: float = second[0] - first[0]
+    dy: float = second[1] - first[1]
+    length: float = math.hypot(dx, dy)
+    middle: Point = ((first[0] + second[0]) / 2, (first[1] + second[1]) / 2)
+    return along(middle, (dy / length, -dx / length), padding)
+
+
 def edge_shapes(
-    e: Edge[V], copies: int, places: dict[V, tuple[Point, float]]
-) -> tuple[list[Shape], list[Shape]]:
-    """Return the regions and the lines of one edge that occurs ``copies`` times."""
+    e: Edge[V],
+    copies: int,
+    others: list[Edge[V]],
+    places: dict[V, tuple[Point, float]],
+    used: dict[frozenset, float],
+) -> Drawing:
+    """Return the shapes of one edge that occurs ``copies`` times.
+
+    Args:
+        e: the edge.
+        copies: how many times to draw it.
+        others: the other edges of three or more vertices, counted with repeats.
+        places: the place and direction of each vertex.
+        used: the sizes of the loops and regions drawn so far, as `reserve` keeps them.
+    """
     names: list[V] = sorted(e, key=lambda v: places[v][1])
     total: int = sum(e.values())
-    if total <= 2:
-        if len(names) == 2:
-            ends: list[Point] = [places[v][0] for v in sorted(e)]
-            offsets: list[float] = [EDGE_GAP * (i - (copies - 1) / 2) for i in range(copies)]
-            return [], [line(ends[0], ends[1], offset) for offset in offsets]
-        at: Point
-        angle: float
-        at, angle = places[names[0]]
-        if total == 1:  # An isolated vertex, ringed once for each extra copy.
-            rings: range = range(1, copies)
-            return [], [disc(at, dot_radius(names[0]) + 5 * i, "mhg-edge") for i in rings]
-        size: float = LOOP_RADIUS + extra_radius(names[0])
-        return [], [loop(at, angle, size + i * LOOP_STEP, "mhg-edge") for i in range(copies)]
+    if total <= 2 and len(names) == 1:
+        return single_vertex_shapes(e, copies, places, used)
+    if total == 2:
+        start: Point = places[sorted(e)[0]][0]
+        end: Point = places[sorted(e)[1]][0]
+        offsets: list[float] = [EDGE_GAP * (i - (copies - 1) / 2) for i in range(copies)]
+        anchor: Point = (
+            start[0] + BADGE_PLACE * (end[0] - start[0]),
+            start[1] + BADGE_PLACE * (end[1] - start[1]),
+        )
+        return Drawing([], [line(start, end, offset) for offset in offsets], [], anchor)
     regions: list[Shape] = []
+    marks: list[Shape] = []
+    anchor = (0.0, 0.0)
     if len(names) > 1:
         corners: list[Point] = [places[v][0] for v in names]
-        padding: float = PADDING + max(map(extra_radius, names))
-        regions = [region(corners, padding + i * PADDING_STEP) for i in range(copies)]
-    # A vertex that occurs again within the edge has a tinted loop for each extra time.
-    # An edge of one vertex, such as `aaa`, is drawn with these loops alone.
+        least: float = PADDING + max(map(extra_radius, names))
+        paddings: list[float] = [
+            reserve(used, frozenset(names), least, PADDING_STEP) for _ in range(copies)
+        ]
+        regions = [region(corners, padding) for padding in paddings]
+        anchor = side_middle(names, others, places, paddings[-1])
     for v in names:
-        nested: int = e[v] - 1
-        at, angle = places[v]
-        first: float = LOOP_RADIUS + extra_radius(v)
-        count: int = nested * (1 if len(names) > 1 else copies)
-        sizes: list[float] = [first + i * LOOP_STEP for i in range(count)]
-        regions.extend(loop(at, angle, size, "mhg-region") for size in sizes)
-    return regions, []
+        for _ in range(copies if e[v] > 1 else 0):
+            tinted: Shape
+            new_marks: list[Shape]
+            free: Point
+            tinted, new_marks, free = collapsed_loop(v, e[v] - 1, places[v], used)
+            regions.append(tinted)
+            marks += new_marks
+            if len(names) == 1:
+                anchor = free
+    return Drawing(regions, [], marks, anchor)
 
 
 def outlines(word: str, at: Point, scale: float, fill: str) -> str:
@@ -331,57 +460,6 @@ def badge(copies: int, at: Point) -> Shape:
         f'rx="{number(BADGE_HEIGHT / 2)}" fill="{LIGHT["surface"]}" stroke="{LIGHT["line"]}"/>'
     ) + outlines(word, at, BADGE_SCALE, f'class="mhg-count" fill="{LIGHT["line"]}"')
     return Shape(element, low, (low[0] + width, low[1] + BADGE_HEIGHT))
-
-
-def sides(e: Edge[V]) -> set[frozenset[V]]:
-    """Return the sides of the region of an edge, as pairs of vertices."""
-    names: list[V] = sorted(e)
-    return {frozenset(p) for p in it.combinations(names, 2)}
-
-
-def badge_place(
-    e: Edge[V], others: list[Edge[V]], places: dict[V, tuple[Point, float]]
-) -> Point:
-    """Return where the label of a repeated edge goes, which is on the edge itself.
-
-    Args:
-        e: the edge.
-        others: the other edges of three or more vertices, counted with repeats.
-        places: the place and direction of each vertex.
-    """
-    names: list[V] = sorted(e, key=lambda v: places[v][1])
-    total: int = sum(e.values())
-    at: Point
-    angle: float
-    at, angle = places[names[0]]
-    if len(names) == 1:
-        if total == 1:  # An isolated vertex has no edge to sit on.
-            return along(at, unit(angle), dot_radius(names[0]) + 14)
-        # The far end of the outermost loop.
-        size: float = LOOP_RADIUS + extra_radius(names[0]) + (total - 2) * LOOP_STEP
-        return along(at, unit(angle), 2 * size)
-    if total == 2:
-        start: Point = places[sorted(e)[0]][0]
-        end: Point = places[sorted(e)[1]][0]
-        return (
-            start[0] + BADGE_PLACE * (end[0] - start[0]),
-            start[1] + BADGE_PLACE * (end[1] - start[1]),
-        )
-    # On the outline of the region, on a side that no other region runs along, if any.
-    around: list[tuple[V, V]] = list(zip(names, names[1:] + names[:1], strict=True))
-    taken: set[frozenset[V]] = set().union(*map(sides, others))
-    free: list[tuple[V, V]] = [s for s in around if frozenset(s) not in taken]
-    u: V
-    w: V
-    u, w = (free or around)[0]
-    first: Point = places[u][0]
-    second: Point = places[w][0]
-    dx: float = second[0] - first[0]
-    dy: float = second[1] - first[1]
-    length: float = math.hypot(dx, dy)
-    middle: Point = ((first[0] + second[0]) / 2, (first[1] + second[1]) / 2)
-    padding: float = PADDING + max(map(extra_radius, names))
-    return along(middle, (dy / length, -dx / length), padding)
 
 
 def label(name: str, at: Point) -> str:
@@ -418,7 +496,7 @@ def style() -> str:
             f".mhg .mhg-surface{{fill:{color('surface', scheme)}}}"
             f".mhg .mhg-region{{fill:{color('tint', scheme)};stroke:{color('line', scheme)}}}"
             f".mhg .mhg-edge{{stroke:{color('line', scheme)}}}"
-            f".mhg .mhg-vertex{{fill:{color('vertex', scheme)}}}"
+            f".mhg .mhg-vertex,.mhg .mhg-mark{{fill:{color('vertex', scheme)}}}"
             f".mhg .mhg-name{{fill:{color('label', scheme)}}}"
             f".mhg .mhg-badge{{fill:{color('surface', scheme)};"
             f"stroke:{color('line', scheme)}}}"
@@ -446,22 +524,26 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
     """
     places: dict[V, tuple[Point, float]] = layout(g)
     counts: Counter[Edge[V]] = Counter(sorted_edges(g))
+    occurrences: Counter[V] = Counter(v for e in counts for v in e)
+    used: dict[frozenset, float] = {}
     regions: list[Shape] = []
     lines: list[Shape] = []
+    marks: list[Shape] = []
     badges: list[Shape] = []
     for e, copies in counts.items():
-        new_regions: list[Shape]
-        new_lines: list[Shape]
-        drawn: int = copies
+        drawn: int = 1 if repeats is Repeats.LABELED else copies
+        # The dot of a vertex stands for one `a`, unless the vertex is in another edge.
+        if sum(e.values()) == 1 and occurrences[next(iter(e))] == 1:
+            drawn -= 1
+        others: list[Edge[V]] = [f for f in counts if f != e and sum(f.values()) > 2]
+        drawing: Drawing = edge_shapes(e, drawn, others, places, used)
+        regions += drawing.regions
+        lines += drawing.lines
+        marks += drawing.marks
         if repeats is Repeats.LABELED and copies > 1:
-            drawn = 1
-            others: list[Edge[V]] = [f for f in counts if f != e and len(f) > 2]
-            badges.append(badge(copies, badge_place(e, others, places)))
-        new_regions, new_lines = edge_shapes(e, drawn, places)
-        regions += new_regions
-        lines += new_lines
+            badges.append(badge(copies, drawing.anchor))
     dots: list[Shape] = [vertex_shape(v, places[v][0]) for v in sorted(places)]
-    shapes: list[Shape] = regions + lines + dots + badges
+    shapes: list[Shape] = regions + lines + marks + dots + badges
     low: Point
     high: Point
     low, high = box([p for s in shapes for p in (s.low, s.high)], MARGIN)
@@ -495,6 +577,7 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
                 stroke=LIGHT["line"],
                 stroke_width=str(LINE_WIDTH),
             ),
+            group("marks", marks, fill=LIGHT["vertex"]),
             group("vertices", dots, fill=LIGHT["vertex"]),
             group("badges", badges),
         ]
