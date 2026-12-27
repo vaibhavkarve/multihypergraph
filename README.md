@@ -89,6 +89,7 @@ with pictures.
 | [`objects.py`](https://vaibhavkarve.github.io/multihypergraph/objects/) | Vertices, edges and graphs |
 | [`morphisms.py`](https://vaibhavkarve.github.io/multihypergraph/morphisms/) | Maps between graphs, and searches for subgraphs and isomorphisms |
 | [`hashable_counter.py`](https://vaibhavkarve.github.io/multihypergraph/hashable_counter/) | A counter that can be hashed, which stores graphs and their edges |
+| [`plotting.py`](https://vaibhavkarve.github.io/multihypergraph/plotting/) | Pictures of graphs, as SVG |
 
 The split between objects and morphisms follows the category of these graphs.
 

@@ -1,0 +1,407 @@
+"""Pictures of graphs, as SVG.
+
+`plot` takes a `Graph` and returns a `Plot`, which a notebook shows by itself. Elsewhere,
+save it with ``plot(g).save("graph.svg")``.
+
+- A vertex is a dot with its name in it.
+- An edge of two different vertices is a line. Repeated edges are curves side by side.
+- A loop is a circle with the vertex on its circumference. Repeated loops are nested.
+- A hyper-edge is a tinted region around its vertices. Repeated hyper-edges are nested
+  outlines.
+- A vertex that occurs again within a hyper-edge, as ``a`` does in ``aab``, has a tinted
+  loop for each extra time.
+
+The vertices sit on a circle, so no three of them are on one line. The layout depends only
+on the graph, so the same graph gives the same SVG on every run.
+
+The picture has its own background, and follows the light or dark preference of the reader.
+A web page that includes the SVG inline can set the colors with the CSS variables
+``--mhg-surface``, ``--mhg-line``, ``--mhg-tint``, ``--mhg-vertex`` and ``--mhg-label``.
+
+The names of vertices are drawn with the glyphs of TeX's fonts for the letters a to z and A
+to Z and for digits. Other characters use the reader's font.
+"""
+
+import functools
+import itertools as it
+import json
+import math
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
+from html import escape
+from importlib import resources
+from importlib.resources.abc import Traversable
+from pathlib import Path
+from typing import NamedTuple, TypeAlias
+
+from .objects import Edge, Graph, V, sorted_edges, vertices
+
+Point: TypeAlias = tuple[float, float]
+
+LIGHT: dict[str, str] = {
+    "surface": "#ffffff",
+    "line": "#1f69c4",
+    "tint": "#d6e4f7",
+    "vertex": "#b8480a",
+    "label": "#ffffff",
+}
+"""The colors in light mode. Lines and dots have a contrast of at least 3:1 with what they
+are on, and names at least 4.5:1 (WCAG 2.2, level AA)."""
+
+DARK: dict[str, str] = {
+    "surface": "#1e2129",
+    "line": "#4a9bf0",
+    "tint": "#1d3a5f",
+    "vertex": "#ea7436",
+    "label": "#12161c",
+}
+"""The colors in dark mode."""
+
+# Lengths are in SVG units, which are pixels at the picture's natural size.
+RADIUS: float = 13  # Of a vertex.
+MIN_LAYOUT_RADIUS: float = 70
+HALF_CHORD: float = 38  # Half the least distance between neighbors on the circle.
+EDGE_GAP: float = 17  # Between repeated edges, at their middles.
+LOOP_RADIUS: float = 19
+LOOP_STEP: float = 7  # How much larger each further loop at a vertex is.
+PADDING: float = 21  # How far a region reaches from its vertices.
+PADDING_STEP: float = 7  # How much farther each further copy of a region reaches.
+MARGIN: float = 8
+GLYPH_SCALE: float = 0.019  # From thousandths of an em to SVG units.
+LINE_WIDTH: float = 3
+MAX_EXHAUSTIVE: int = 8
+"""The most vertices for which every order around the circle is tried."""
+
+
+@functools.cache
+def glyphs() -> dict[str, list]:
+    """Return the width, height, depth and outline of each character that has a glyph."""
+    source: Traversable = resources.files("multihypergraph").joinpath("tex_glyphs.json")
+    return json.loads(source.read_text(encoding="utf-8"))["glyphs"]
+
+
+@dataclass(frozen=True)
+class Plot:
+    """The picture of a graph. Make one with `plot`."""
+
+    svg: str
+
+    def _repr_svg_(self) -> str:
+        """Return the SVG, which is how a notebook shows the plot."""
+        return self.svg
+
+    def save(self, path: str | Path) -> None:
+        """Write the picture to an SVG file.
+
+        Args:
+            path: the file to write.
+        """
+        Path(path).write_text(self.svg, encoding="utf-8")
+
+
+class Shape(NamedTuple):
+    """An SVG element, and two opposite corners of a box around it."""
+
+    element: str
+    low: Point
+    high: Point
+
+
+def printable(text: str) -> str:
+    """Escape text for SVG, and replace characters that XML doesn't allow."""
+    unknown: str = "\N{REPLACEMENT CHARACTER}"
+    return escape("".join(c if c in "\t\n\r" or c.isprintable() else unknown for c in text))
+
+
+def number(x: float) -> str:
+    """Write a coordinate with at most one decimal."""
+    return f"{round(x, 1) + 0.0:.1f}".removesuffix(".0")
+
+
+def pair(p: Point) -> str:
+    """Write a point as two coordinates."""
+    return f"{number(p[0])} {number(p[1])}"
+
+
+def along(p: Point, direction: Point, distance: float) -> Point:
+    """Return the point at a distance from ``p`` in the direction of a unit vector."""
+    return (p[0] + distance * direction[0], p[1] + distance * direction[1])
+
+
+def unit(angle: float) -> Point:
+    """Return the unit vector at an angle. The y axis of SVG points down."""
+    return (math.cos(angle), math.sin(angle))
+
+
+def box(points: list[Point], reach: float) -> tuple[Point, Point]:
+    """Return the corners of a box around every point, ``reach`` away from each."""
+    xs: tuple[float, ...]
+    ys: tuple[float, ...]
+    xs, ys = zip(*points, strict=True)
+    return (min(xs) - reach, min(ys) - reach), (max(xs) + reach, max(ys) + reach)
+
+
+# Layout
+# ======
+def dot_radius(v: V) -> float:
+    """Return the radius of the dot of a vertex. A long name gets a wider dot."""
+    known: dict[str, list] = glyphs()
+    width: float = sum(known[c][0] if c in known else 600 for c in str(v)) * GLYPH_SCALE
+    return max(RADIUS, width / 2 + 5)
+
+
+def extra_radius(v: V) -> float:
+    """Return how much wider the dot of a vertex is than the usual one."""
+    return dot_radius(v) - RADIUS
+
+
+def circular_order(g: Graph[V]) -> list[V]:
+    """Return the vertices in the order in which they go around the circle.
+
+    Vertices that share an edge are put near each other. Of the equally good orders, the
+    first in sorted order is taken. Graphs with many vertices keep the sorted order.
+    """
+    names: list[V] = sorted(vertices(g))
+    if len(names) > MAX_EXHAUSTIVE:
+        return names
+    joined: list[tuple[V, V]] = [p for e in g for p in it.combinations(sorted(e), 2)]
+
+    def distance(order: tuple[V, ...]) -> int:
+        place: dict[V, int] = {v: i for i, v in enumerate(order)}
+        steps: list[int] = [abs(place[u] - place[v]) for u, v in joined]
+        return sum(min(s, len(order) - s) for s in steps)
+
+    rest: Iterator[tuple[V, ...]] = it.permutations(names[1:])
+    return list(min(((names[0], *tail) for tail in rest), key=distance))
+
+
+def layout(g: Graph[V]) -> dict[V, tuple[Point, float]]:
+    """Return the place of each vertex, and its direction from the center, as an angle."""
+    order: list[V] = circular_order(g)
+    count: int = len(order)
+    if count == 1:
+        return {order[0]: ((0.0, 0.0), -math.pi / 2)}
+    half_chord: float = HALF_CHORD + max(map(extra_radius, order))
+    radius: float = max(MIN_LAYOUT_RADIUS, half_chord / math.sin(math.pi / count))
+    # Clockwise from the top. An even number of vertices is turned by half a step, so
+    # that two vertices are side by side and four make an upright square.
+    start: float = -math.pi / 2 - (math.pi / count if count % 2 == 0 else 0)
+    angles: list[float] = [start + 2 * math.pi * i / count for i in range(count)]
+    return {v: (along((0, 0), unit(a), radius), a) for v, a in zip(order, angles, strict=True)}
+
+
+# Shapes
+# ======
+def region(corners: list[Point], padding: float) -> Shape:
+    """Return the region around points in clockwise order, ``padding`` away from them.
+
+    Two points give a region with the shape of a capsule.
+    """
+    sides: list[tuple[Point, Point]] = list(
+        zip(corners, corners[1:] + corners[:1], strict=True)
+    )
+
+    def outward(side: tuple[Point, Point]) -> Point:
+        dx: float = side[1][0] - side[0][0]
+        dy: float = side[1][1] - side[0][1]
+        length: float = math.hypot(dx, dy)
+        return (dy / length, -dx / length)
+
+    normals: list[Point] = [outward(side) for side in sides]
+    radius: str = number(padding)
+    commands: list[str] = [f"M{pair(along(corners[0], normals[0], padding))}"]
+    for i, (_, end) in enumerate(sides):
+        following: Point = normals[(i + 1) % len(sides)]
+        commands.append(f"L{pair(along(end, normals[i], padding))}")
+        commands.append(f"A{radius} {radius} 0 0 1 {pair(along(end, following, padding))}")
+    element: str = f'<path class="mhg-region" d="{"".join(commands)}Z"/>'
+    return Shape(element, *box(corners, padding))
+
+
+def disc(center: Point, radius: float, css: str) -> Shape:
+    """Return a circle."""
+    element: str = (
+        f'<circle class="{css}" cx="{number(center[0])}" cy="{number(center[1])}" '
+        f'r="{number(radius)}"/>'
+    )
+    return Shape(element, *box([center], radius))
+
+
+def loop(at: Point, angle: float, size: float, css: str) -> Shape:
+    """Return a loop of radius ``size`` with the vertex ``at`` on its circumference."""
+    return disc(along(at, unit(angle), size), size, css)
+
+
+def line(start: Point, end: Point, offset: float) -> Shape:
+    """Return a curve between two points, whose middle is ``offset`` away from straight."""
+    dx: float = end[0] - start[0]
+    dy: float = end[1] - start[1]
+    length: float = math.hypot(dx, dy)
+    normal: Point = (dy / length, -dx / length)
+    middle: Point = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
+    # The middle of a quadratic curve is half as far out as its control point.
+    control: Point = along(middle, normal, 2 * offset)
+    element: str = f'<path class="mhg-edge" d="M{pair(start)}Q{pair(control)} {pair(end)}"/>'
+    return Shape(element, *box([start, along(middle, normal, offset), end], LINE_WIDTH))
+
+
+def edge_shapes(
+    e: Edge[V], copies: int, places: dict[V, tuple[Point, float]]
+) -> tuple[list[Shape], list[Shape]]:
+    """Return the regions and the lines of one edge that occurs ``copies`` times."""
+    names: list[V] = sorted(e, key=lambda v: places[v][1])
+    total: int = sum(e.values())
+    if total <= 2:
+        if len(names) == 2:
+            ends: list[Point] = [places[v][0] for v in sorted(e)]
+            offsets: list[float] = [EDGE_GAP * (i - (copies - 1) / 2) for i in range(copies)]
+            return [], [line(ends[0], ends[1], offset) for offset in offsets]
+        at: Point
+        angle: float
+        at, angle = places[names[0]]
+        if total == 1:  # An isolated vertex, ringed once for each extra copy.
+            rings: range = range(1, copies)
+            return [], [disc(at, dot_radius(names[0]) + 5 * i, "mhg-edge") for i in rings]
+        size: float = LOOP_RADIUS + extra_radius(names[0])
+        return [], [loop(at, angle, size + i * LOOP_STEP, "mhg-edge") for i in range(copies)]
+    regions: list[Shape] = []
+    if len(names) > 1:
+        corners: list[Point] = [places[v][0] for v in names]
+        padding: float = PADDING + max(map(extra_radius, names))
+        regions = [region(corners, padding + i * PADDING_STEP) for i in range(copies)]
+    # A vertex that occurs again within the edge has a tinted loop for each extra time.
+    # An edge of one vertex, such as `aaa`, is drawn with these loops alone.
+    for v in names:
+        nested: int = e[v] - 1
+        at, angle = places[v]
+        first: float = LOOP_RADIUS + extra_radius(v)
+        count: int = nested * (1 if len(names) > 1 else copies)
+        sizes: list[float] = [first + i * LOOP_STEP for i in range(count)]
+        regions.extend(loop(at, angle, size, "mhg-region") for size in sizes)
+    return regions, []
+
+
+def label(name: str, at: Point) -> str:
+    """Return the name of a vertex, centered on it."""
+    known: dict[str, list] = glyphs()
+    if any(character not in known for character in name):
+        return (
+            f'<text class="mhg-name" fill="{LIGHT["label"]}" '
+            f'x="{number(at[0])}" y="{number(at[1])}" '
+            f'text-anchor="middle" dominant-baseline="central">{printable(name)}</text>'
+        )
+    drawn: list[list] = [known[character] for character in name]
+    width: float = sum(g[0] for g in drawn)
+    height: float = max(g[1] for g in drawn)
+    depth: float = max(g[2] for g in drawn)
+    baseline: float = at[1] + (height - depth) * GLYPH_SCALE / 2
+    left: float = at[0] - width * GLYPH_SCALE / 2
+    paths: list[str] = []
+    for advance, _, _, outline in drawn:
+        # TeX's y axis points up.
+        paths.append(
+            f'<path class="mhg-name" fill="{LIGHT["label"]}" d="{outline}" '
+            f'transform="translate({left:.2f} '
+            f'{baseline:.2f}) scale({GLYPH_SCALE} -{GLYPH_SCALE})"/>'
+        )
+        left += advance * GLYPH_SCALE
+    return "".join(paths)
+
+
+def vertex_shape(v: V, at: Point) -> Shape:
+    """Return the dot of a vertex and its name."""
+    dot: Shape = disc(at, dot_radius(v), "mhg-vertex")
+    return Shape(dot.element + label(str(v), at), dot.low, dot.high)
+
+
+# Picture
+# =======
+def style() -> str:
+    """Return the style sheet of a plot.
+
+    The colors are CSS variables whose values depend on the reader's color scheme.
+    """
+
+    def color(role: str, scheme: dict[str, str]) -> str:
+        return f"var(--mhg-{role},{scheme[role]})"
+
+    def rules(scheme: dict[str, str]) -> str:
+        return (
+            f".mhg .mhg-surface{{fill:{color('surface', scheme)}}}"
+            f".mhg .mhg-region{{fill:{color('tint', scheme)};stroke:{color('line', scheme)}}}"
+            f".mhg .mhg-edge{{stroke:{color('line', scheme)}}}"
+            f".mhg .mhg-vertex{{fill:{color('vertex', scheme)}}}"
+            f".mhg .mhg-name{{fill:{color('label', scheme)}}}"
+        )
+
+    return f"<style>{rules(LIGHT)}@media (prefers-color-scheme:dark){{{rules(DARK)}}}</style>"
+
+
+def group(css: str, shapes: list[Shape], **attributes: str) -> str:
+    """Wrap shapes in a group. Its attributes are for viewers that ignore the style sheet."""
+    text: str = "".join(f' {k.replace("_", "-")}="{v}"' for k, v in attributes.items())
+    return f'<g class="{css}"{text}>' + "".join(s.element for s in shapes) + "</g>"
+
+
+def plot(g: Graph[V]) -> Plot:
+    """Draw a graph.
+
+    Args:
+        g: the graph.
+
+    Returns:
+        The picture, which a notebook shows by itself.
+    """
+    places: dict[V, tuple[Point, float]] = layout(g)
+    counts: Counter[Edge[V]] = Counter(sorted_edges(g))
+    regions: list[Shape] = []
+    lines: list[Shape] = []
+    for e, copies in counts.items():
+        new_regions: list[Shape]
+        new_lines: list[Shape]
+        new_regions, new_lines = edge_shapes(e, copies, places)
+        regions += new_regions
+        lines += new_lines
+    dots: list[Shape] = [vertex_shape(v, places[v][0]) for v in sorted(places)]
+    shapes: list[Shape] = regions + lines + dots
+    low: Point
+    high: Point
+    low, high = box([p for s in shapes for p in (s.low, s.high)], MARGIN)
+    width: str = number(high[0] - low[0])
+    height: str = number(high[1] - low[1])
+    title: str = printable(f"The graph {g}")
+    # Tinted regions are see-through, so that a region under another one still shows.
+    body: str = "".join(
+        [
+            f"<title>{title}</title>",
+            style(),
+            f'<rect class="mhg-surface" x="{number(low[0])}" y="{number(low[1])}" '
+            f'width="{width}" height="{height}" rx="8" fill="{LIGHT["surface"]}"/>',
+            group(
+                "regions",
+                [
+                    s._replace(
+                        element=s.element.replace(
+                            "/>",
+                            f' fill="{LIGHT["tint"]}" fill-opacity="0.6" '
+                            f'stroke="{LIGHT["line"]}" stroke-width="{LINE_WIDTH}"/>',
+                        )
+                    )
+                    for s in regions
+                ],
+            ),
+            group(
+                "edges",
+                lines,
+                fill="none",
+                stroke=LIGHT["line"],
+                stroke_width=str(LINE_WIDTH),
+            ),
+            group("vertices", dots, fill=LIGHT["vertex"]),
+        ]
+    )
+    return Plot(
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="mhg" role="img" width="{width}" '
+        f'height="{height}" viewBox="{pair(low)} {width} {height}">{body}</svg>\n'
+    )

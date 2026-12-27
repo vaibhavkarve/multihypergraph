@@ -13,6 +13,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TypeAlias
 
+from multihypergraph.objects import graph
+from multihypergraph.plotting import plot
+
 HERE: Path = Path(__file__).resolve().parent
 WIDTH: int = 400
 RADIUS: int = 13
@@ -196,9 +199,15 @@ def subgraph() -> str:
     )
 
 
+def plotted() -> str:
+    """Draw a graph as `multihypergraph.plotting.plot` does."""
+    return plot(graph("abc,ab,ab,ac,cc")).svg
+
+
 FIGURES: dict[str, Callable[[], str]] = {
     "kinds-of-edges": kinds_of_edges,
     "subgraph": subgraph,
+    "plot": plotted,
 }
 """The function that draws each figure, by file name."""
 

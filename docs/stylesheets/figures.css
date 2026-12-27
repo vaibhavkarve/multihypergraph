@@ -11,6 +11,7 @@
   --fig-edge: #7b8794;
   --fig-grid: #dde2e8;
   --fig-blue: #1f69c4;
+  --fig-tint: #d6e4f7;
   --fig-orange: #b8480a;
   --fig-on: #ffffff;
 }
@@ -23,6 +24,7 @@
   --fig-edge: #7f8a9a;
   --fig-grid: #3a404d;
   --fig-blue: #4a9bf0;
+  --fig-tint: #1d3a5f;
   --fig-orange: #ea7436;
   --fig-on: #12161c;
 }
@@ -114,4 +116,16 @@
   stroke: var(--fig-node);
   stroke-linejoin: round;
   stroke-width: 39;
+}
+
+/* A picture from `multihypergraph.plotting` keeps its natural size, and follows the
+   light or dark mode that is chosen on the site. */
+.fig svg.mhg {
+  --mhg-surface: var(--fig-surface);
+  --mhg-line: var(--fig-blue);
+  --mhg-tint: var(--fig-tint);
+  --mhg-vertex: var(--fig-orange);
+  --mhg-label: var(--fig-on);
+  max-width: 100%;
+  width: auto;
 }

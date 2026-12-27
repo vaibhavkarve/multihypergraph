@@ -58,6 +58,35 @@ True
 'ab,ab,abc'
 ```
 
+## Draw a graph
+
+`plot` draws a graph. A notebook shows the picture by itself. Elsewhere, save the picture as an
+SVG file.
+
+```pycon
+>>> from multihypergraph.plotting import Plot, plot
+>>> picture: Plot = plot(graph("abc,ab,ab,ac,cc"))
+>>> picture.svg.startswith("<svg")
+True
+```
+
+```text
+picture.save("graph.svg")
+```
+
+<figure class="fig">
+--8<-- "docs/assets/figures/plot.svg"
+<figcaption><strong>Figure 2.</strong> The picture of <code>abc,ab,ab,ac,cc</code>.</figcaption>
+</figure>
+
+- A hyper-edge is a tinted region around its vertices. A repeated hyper-edge has one outline
+  for each copy.
+- An edge with two vertices is a line. Repeated edges are curves side by side.
+- A loop is a circle with the vertex on its circumference.
+- In a collapsed edge such as `aab`, the vertex `a` has a tinted loop.
+
+The same graph always gives the same picture.
+
 ## Find a graph in another
 
 A **vertexmap** sends each vertex of one graph to a vertex of another. It is a dictionary. A
@@ -69,7 +98,7 @@ enough.
 
 <figure class="fig">
 --8<-- "docs/assets/figures/subgraph.svg"
-<figcaption><strong>Figure 2.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
+<figcaption><strong>Figure 3.</strong> The first graph is a subgraph of the second. The arrows are the morphism.</figcaption>
 </figure>
 
 ```pycon
