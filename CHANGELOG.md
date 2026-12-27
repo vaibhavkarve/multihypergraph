@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.4 (2026-12-27)
+
 ### Fixed
 
 - A plot that is included in a web page no longer fails accessibility checks. The list of edges
