@@ -2,9 +2,9 @@
 
 import importlib.metadata
 
-from . import hashable_counter, morphisms, objects
+from . import hashable_counter, morphisms, objects, plotting
 
-__all__: list[str] = ["hashable_counter", "morphisms", "objects"]
+__all__: list[str] = ["hashable_counter", "morphisms", "objects", "plotting"]
 
 name: str = "multihypergraph"
 __version__: str = importlib.metadata.version("multihypergraph")

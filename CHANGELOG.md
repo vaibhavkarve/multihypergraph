@@ -5,6 +5,12 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Added
+
+- `plotting.plot` draws a graph as an SVG picture, which a notebook shows by itself and which
+  can be saved to a file. With `repeats=Repeats.LABELED`, a repeated edge is drawn once, with a
+  label such as `×4`.
+
 ## 0.2.1 (2026-12-27)
 
 - No changes to the library.
