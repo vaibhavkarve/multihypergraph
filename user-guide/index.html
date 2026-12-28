@@ -421,6 +421,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#group-graphs-by-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group graphs by class
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-or-list-maps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -531,6 +542,34 @@
     
   
     morphisms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../canonical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    canonical
   
 
     
@@ -760,6 +799,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#group-graphs-by-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group graphs by class
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-or-list-maps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -946,17 +996,38 @@ run. <code>subgraphs</code> lists them all.</p>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isomorphism</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc,ca"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">)))</span>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="go">False</span>
 </code></pre></div>
-<p>The searches try every map between the vertices. This is fast for a few vertices, but the
-time grows quickly with more.</p>
+<h2 id="group-graphs-by-class">Group graphs by class</h2>
+<p><code>canonical_form</code> renames the vertices of a graph to <code>0</code>, <code>1</code>, <code>2</code> and so on. Two graphs are
+isomorphic exactly when their canonical forms are equal.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.canonical</span><span class="w"> </span><span class="kn">import</span> <span class="n">canonical_form</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">canonical_form</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc"</span><span class="p">))</span> <span class="o">==</span> <span class="n">canonical_form</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"xz,yz"</span><span class="p">))</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="go">True</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">str</span><span class="p">(</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab,bc"</span><span class="p">)))</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="go">'(0,2),(1,2)'</span>
+</code></pre></div>
+<p>So you can group many graphs without comparing them in pairs. Use each canonical form as the
+key of a dictionary.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.objects</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">classes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Graph</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"ab,bc"</span><span class="p">,</span> <span class="s2">"aa,ab"</span><span class="p">,</span> <span class="s2">"xz,yz"</span><span class="p">,</span> <span class="s2">"pq,qq"</span><span class="p">]:</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="gp">... </span>    <span class="n">classes</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">canonical_form</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="n">text</span><span class="p">)),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">classes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="go">[['ab,bc', 'xz,yz'], ['aa,ab', 'pq,qq']]</span>
+</code></pre></div>
+<p>A later version may choose a different canonical form. So don't store a canonical form and
+compare it with one from another version.</p>
+<p>The searches for a subgraph try every map between the vertices. This is fast for a few
+vertices, but the time grows quickly with more. <code>isomorphism</code> and <code>canonical_form</code> don't try
+every map, so they also work for graphs with many vertices.</p>
 <h2 id="check-or-list-maps">Check or list maps</h2>
 <p>To check a map of your own, use <code>is_vertexmap</code>, <code>is_injective</code> or <code>is_morphism</code>. Each
 returns <code>True</code>, or the first reason why the check fails.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_vertexmaps</span><span class="p">,</span> <span class="n">is_morphism</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">swap</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">}</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">))</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="go">True</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab,a"</span><span class="p">))</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="go">UnmatchedEdge(edge=edge('a'), image=edge('b'))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">multihypergraph.morphisms</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_vertexmaps</span><span class="p">,</span> <span class="n">is_morphism</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">swap</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">}</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">))</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="go">True</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">is_morphism</span><span class="p">(</span><span class="n">swap</span><span class="p">,</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"ab,a"</span><span class="p">))</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="go">UnmatchedEdge(edge=edge('a'), image=edge('b'))</span>
 </code></pre></div>
 <p>Here, the edge <code>a</code> goes to <code>b</code>, which is not an edge of the graph. A reason counts as false,
 so you can use a check in an <code>if</code> statement.</p>
@@ -998,10 +1069,10 @@ so you can use a check in an <code>if</code> statement.</p>
 </table>
 <p><code>generate_vertexmaps</code> lists the maps between two graphs. By default, it lists only the maps
 that send different vertices to different vertices.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">))))</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="go">6</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">),</span> <span class="n">injective</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="go">9</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">))))</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="go">6</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generate_vertexmaps</span><span class="p">(</span><span class="n">graph</span><span class="p">(</span><span class="s2">"ab"</span><span class="p">),</span> <span class="n">graph</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">),</span> <span class="n">injective</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="go">9</span>
 </code></pre></div>
 
 
@@ -1023,7 +1094,7 @@ that send different vertices to different vertices.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 14:51:37 UTC">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 15:06:16 UTC">December 28, 2026</span>
   </span>
 
     

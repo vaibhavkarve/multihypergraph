@@ -506,6 +506,34 @@
   
   
     <li class="md-nav__item">
+      <a href="canonical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    canonical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="hashable_counter/" class="md-nav__link">
         
   
@@ -820,6 +848,10 @@ with pictures.</p>
 <td>Maps between graphs, and searches for subgraphs and isomorphisms</td>
 </tr>
 <tr>
+<td><a href="https://vaibhavkarve.github.io/multihypergraph/canonical/"><code>canonical.py</code></a></td>
+<td>Canonical forms: one graph for each isomorphism class</td>
+</tr>
+<tr>
 <td><a href="https://vaibhavkarve.github.io/multihypergraph/hashable_counter/"><code>hashable_counter.py</code></a></td>
 <td>A counter that can be hashed, which stores graphs and their edges</td>
 </tr>
@@ -835,8 +867,8 @@ with pictures.</p>
 <li>Write small functions, and do not change values after they are made.</li>
 <li>Give every variable, parameter and return value a type, checked by
   <a href="https://docs.astral.sh/ty/">ty</a>. This makes the code easier to reason about.</li>
-<li>Prefer clear mathematics to fast algorithms. The searches try every map, so they suit graphs
-  with a few vertices.</li>
+<li>Prefer clear mathematics to fast algorithms. The subgraph search tries every map, so it
+  suits graphs with a few vertices.</li>
 <li>Test each function with <a href="https://docs.pytest.org/">pytest</a>, and with
   <a href="https://hypothesis.readthedocs.io">Hypothesis</a> properties wherever possible.</li>
 </ul>
