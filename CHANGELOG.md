@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.5 (2026-12-28)
+
 ### Added
 
 - `canonical.canonical_form` gives the same graph for all graphs that are isomorphic, so many
