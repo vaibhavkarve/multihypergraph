@@ -164,8 +164,37 @@ True
 False
 ```
 
-The searches try every map between the vertices. This is fast for a few vertices, but the
-time grows quickly with more.
+## Group graphs by class
+
+`canonical_form` renames the vertices of a graph to `0`, `1`, `2` and so on. Two graphs are
+isomorphic exactly when their canonical forms are equal.
+
+```pycon
+>>> from multihypergraph.canonical import canonical_form
+>>> canonical_form(graph("ab,bc")) == canonical_form(graph("xz,yz"))
+True
+>>> str(canonical_form(graph("ab,bc")))
+'(0,2),(1,2)'
+```
+
+So you can group many graphs without comparing them in pairs. Use each canonical form as the
+key of a dictionary.
+
+```pycon
+>>> from multihypergraph.objects import Graph
+>>> classes: dict[Graph[int], list[str]] = {}
+>>> for text in ["ab,bc", "aa,ab", "xz,yz", "pq,qq"]:
+...     classes.setdefault(canonical_form(graph(text)), []).append(text)
+>>> list(classes.values())
+[['ab,bc', 'xz,yz'], ['aa,ab', 'pq,qq']]
+```
+
+A later version may choose a different canonical form. So don't store a canonical form and
+compare it with one from another version.
+
+The searches for a subgraph try every map between the vertices. This is fast for a few
+vertices, but the time grows quickly with more. `isomorphism` and `canonical_form` don't try
+every map, so they also work for graphs with many vertices.
 
 ## Check or list maps
 

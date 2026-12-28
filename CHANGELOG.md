@@ -5,6 +5,17 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Added
+
+- `canonical.canonical_form` gives the same graph for all graphs that are isomorphic, so many
+  graphs can be grouped by class without comparing them in pairs. `canonical.canonical_labeling`
+  gives the renaming of the vertices.
+
+### Changed
+
+- `isomorphism` no longer tries every map between the vertices, and is much faster. Where there
+  are several isomorphisms, it may return a different one than before.
+
 ## 0.2.4 (2026-12-27)
 
 ### Fixed
