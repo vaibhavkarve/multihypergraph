@@ -8,6 +8,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Generic, Literal, TypeAlias
 
+from .canonical import canonical_form, canonical_labeling
 from .objects import Edge, Graph, V, VertexSet, edge, edges, graph, vertices
 
 
@@ -300,8 +301,37 @@ def subgraph(g: Graph[V], h: Graph[V]) -> Morphism[V]:
     return next(subgraphs(g, h), empty_morphism())
 
 
+def _profile(g: Graph[V]) -> list[list[tuple[int, int, tuple[int, ...]]]]:
+    """Describe the edges of each vertex, without any names.
+
+    For each vertex, list its edges: how often the graph has the edge, how often the vertex
+    occurs in it, and how often each vertex of the edge does. Isomorphic graphs have the
+    same profile. Some graphs that are not isomorphic share one too.
+    """
+    profile: dict[V, list[tuple[int, int, tuple[int, ...]]]] = {}
+    for edge_, multiplicity in g.items():
+        shape: tuple[int, ...] = tuple(sorted(edge_.values()))
+        for v, count in edge_.items():
+            profile.setdefault(v, []).append((multiplicity, count, shape))
+    return sorted(map(sorted, profile.values()))
+
+
 def isomorphism(g: Graph[V], h: Graph[V]) -> Morphism[V]:
-    """Return an isomorphism from g to h, or an empty morphism if there is none."""
-    if subgraph(h, g):
-        return subgraph(g, h)
-    return empty_morphism()
+    """Return an isomorphism from g to h, or an empty morphism if there is none.
+
+    An isomorphism renames the vertices of g to those of h, and gives exactly the edges of
+    h, each the same number of times. This compares the canonical forms of the two graphs,
+    as `multihypergraph.canonical` computes them.
+    """
+    # Most graphs that differ are told apart here, without any search.
+    if _profile(g) != _profile(h):
+        return empty_morphism()
+    canonical_g: Graph[int] = canonical_form(g)
+    if canonical_g != canonical_form(h):
+        return empty_morphism()
+    vertex_of: dict[int, V] = {label: v for v, label in canonical_labeling(h).items()}
+    return Morphism(
+        InjectiveVertexMap(
+            VertexMap({v: vertex_of[label] for v, label in canonical_labeling(g).items()})
+        )
+    )

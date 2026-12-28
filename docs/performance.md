@@ -49,8 +49,9 @@ request. If you see a warning, run the comparison again on your own machine.
 | --- | --- |
 | `test_bench_objects.py` ([`objects`](objects.md)) | `graph`, `edges` and `vertices` on random graphs with 5 and 50 vertices, and the hash of their edges |
 | `test_bench_morphisms.py` ([`morphisms`](morphisms.md)) | `is_morphism` and `translate_graph` on the same graphs, and `generate_vertexmaps`, `subgraph` and `isomorphism` on graphs with 4 and 6 vertices |
+| `test_bench_canonical.py` ([`canonical`](canonical.md)) | `canonical_form` on random and highly symmetric graphs, and `isomorphism` on larger pairs, with and without a match |
 
-The searches try up to every map between the vertices, so their graphs are small. `subgraph` is
+The subgraph searches try up to every map between the vertices, so their graphs are small. `subgraph` is
 timed with a match and without one. Without a match, it has to try every map.
 
 The functions in `benchmarks/instances.py` make the graphs. The random ones have a fixed seed,

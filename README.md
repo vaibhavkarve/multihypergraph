@@ -88,6 +88,7 @@ with pictures.
 | --- | --- |
 | [`objects.py`](https://vaibhavkarve.github.io/multihypergraph/objects/) | Vertices, edges and graphs |
 | [`morphisms.py`](https://vaibhavkarve.github.io/multihypergraph/morphisms/) | Maps between graphs, and searches for subgraphs and isomorphisms |
+| [`canonical.py`](https://vaibhavkarve.github.io/multihypergraph/canonical/) | Canonical forms: one graph for each isomorphism class |
 | [`hashable_counter.py`](https://vaibhavkarve.github.io/multihypergraph/hashable_counter/) | A counter that can be hashed, which stores graphs and their edges |
 | [`plotting.py`](https://vaibhavkarve.github.io/multihypergraph/plotting/) | Pictures of graphs, as SVG |
 
@@ -98,8 +99,8 @@ The split between objects and morphisms follows the category of these graphs.
 - Write small functions, and do not change values after they are made.
 - Give every variable, parameter and return value a type, checked by
   [ty](https://docs.astral.sh/ty/). This makes the code easier to reason about.
-- Prefer clear mathematics to fast algorithms. The searches try every map, so they suit graphs
-  with a few vertices.
+- Prefer clear mathematics to fast algorithms. The subgraph search tries every map, so it
+  suits graphs with a few vertices.
 - Test each function with [pytest](https://docs.pytest.org/), and with
   [Hypothesis](https://hypothesis.readthedocs.io) properties wherever possible.
 

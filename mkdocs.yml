@@ -72,6 +72,7 @@ nav:
     - API Reference:
         - objects: objects.md
         - morphisms: morphisms.md
+        - canonical: canonical.md
         - hashable_counter: hashable_counter.md
         - plotting: plotting.md
     - Performance (for developers): performance.md
