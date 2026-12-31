@@ -72,14 +72,11 @@ def line(start: Point, end: Point, css: str = "link", bend: float = 0) -> str:
 
 
 def loop(at: Point, css: str = "link") -> str:
-    """Draw a loop above a vertex."""
+    """Draw a loop above a vertex, which is on the circumference of the circle."""
     x: float
     y: float
     x, y = at
-    return (
-        f'<path d="M{x:g} {y:g} C{x - 34:g} {y - 46:g} {x + 34:g} {y - 46:g} '
-        f'{x:g} {y:g}" class="{css}"/>'
-    )
+    return f'<circle cx="{x:g}" cy="{y - 19:g}" r="19" class="{css}"/>'
 
 
 def region(*corners: Point) -> str:
