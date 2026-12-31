@@ -5,6 +5,16 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Changed
+
+- `plotting.plot` draws an edge of one vertex, such as `a`, as a tinted loop with the vertex on
+  its circumference. It was a ring around the vertex.
+
+### Fixed
+
+- With `repeats=Repeats.LABELED`, a repeated edge such as `a,a` whose vertex is in no other
+  edge is drawn as a loop with its label. It was drawn as a label alone.
+
 ## 0.2.5 (2026-12-28)
 
 ### Added

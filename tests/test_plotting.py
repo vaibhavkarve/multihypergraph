@@ -46,7 +46,7 @@ def counts(picture: Plot) -> tuple[int, int, int, int]:
     ("string", "expected"),
     [
         ("a", (1, 0, 0, 0)),  # A vertex on its own.
-        ("a,a,a", (1, 0, 2, 0)),  # A ring for each extra copy.
+        ("a,a,a", (1, 0, 0, 2)),  # A loop for each extra copy.
         ("ab,ab,ab,ab", (2, 4, 0, 0)),
         ("aa,aa", (1, 0, 2, 0)),
         ("abc,ab,ab,ac,cc", (3, 3, 1, 1)),
@@ -56,7 +56,7 @@ def counts(picture: Plot) -> tuple[int, int, int, int]:
         ("aab,aab", (2, 0, 0, 4)),
         ("aaaa", (1, 0, 0, 1)),  # One tinted loop, however often the vertex occurs.
         ("aaa,aaa", (1, 0, 0, 2)),
-        ("a,ab", (2, 1, 1, 0)),  # A ring, since the dot of a is also an end of ab.
+        ("a,ab", (2, 1, 0, 1)),  # A loop, since the dot of a is also an end of ab.
     ],
 )
 def test_each_kind_of_edge_has_its_shapes(
@@ -68,14 +68,14 @@ def test_each_kind_of_edge_has_its_shapes(
 @pytest.mark.parametrize(
     ("string", "labels", "expected"),
     [
-        ("a,a,a", 1, (1, 0, 0, 0)),
+        ("a,a,a", 1, (1, 0, 0, 1)),  # One loop for the label to count.
         ("ab,ab,ab,ab", 1, (2, 1, 0, 0)),
         ("aa,aa,aa", 1, (1, 0, 1, 0)),
         ("abc,abc,abd,abd", 2, (4, 0, 0, 2)),
         ("aab,aab", 1, (2, 0, 0, 2)),
         ("aaa,aaa", 1, (1, 0, 0, 1)),
         ("aaaa,aaaa", 1, (1, 0, 0, 1)),
-        ("a,a,ab", 1, (2, 1, 1, 0)),
+        ("a,a,ab", 1, (2, 1, 0, 1)),
         ("abc,abc,abd,acd,bcd", 1, (4, 0, 0, 4)),  # No side is free for the label.
         ("abc,ab", 0, (3, 1, 0, 1)),
     ],
@@ -105,6 +105,20 @@ def test_labels_count_the_repeated_edges(g: Graph[str]) -> None:
         y: float = float(badge.attrib["y"])
         assert left <= x and x + float(badge.attrib["width"]) <= left + width
         assert top <= y and y + float(badge.attrib["height"]) <= top + height
+
+
+@pytest.mark.parametrize(
+    ("string", "group"), [("a,ab", "regions"), ("a,a", "regions"), ("aa", "edges")]
+)
+def test_every_loop_has_its_vertex_on_its_circumference(string: str, group: str) -> None:
+    picture: Plot = plot(graph(string))
+    circle: ET.Element = elements(picture, group, "circle")[0]
+    dot: ET.Element = elements(picture, "vertices", "circle")[0]
+    distance: float = math.dist(
+        (float(circle.attrib["cx"]), float(circle.attrib["cy"])),
+        (float(dot.attrib["cx"]), float(dot.attrib["cy"])),
+    )
+    assert distance == pytest.approx(float(circle.attrib["r"]), abs=0.1)
 
 
 @pytest.mark.parametrize(
