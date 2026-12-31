@@ -5,6 +5,8 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+## 0.2.6 (2026-12-31)
+
 ### Changed
 
 - `plotting.plot` draws an edge of one vertex, such as `a`, as a tinted loop with the vertex on
