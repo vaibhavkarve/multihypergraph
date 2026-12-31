@@ -4,7 +4,8 @@
 save it with ``plot(g).save("graph.svg")``.
 
 - A vertex is a dot with its name in it. An edge of that vertex alone, such as ``a``, is a
-  ring around the dot if the vertex is also in another edge. Each further copy adds a ring.
+  tinted loop with the vertex on its circumference. A vertex that is in no other edge shows
+  one copy of ``a`` as the dot alone, and each further copy as a loop.
 - An edge of two different vertices is a line. Repeated edges are curves side by side.
 - A loop is a circle with the vertex on its circumference. Repeated loops are nested.
 - A hyper-edge is a tinted region around its vertices. Repeated hyper-edges are nested
@@ -18,7 +19,7 @@ example, the graph ``ab,ab,bc`` is listed as ``(ab)², bc``. Exponents count onl
 an edge: the edge ``aaaa`` is written ``aaaa``, and two copies of it are ``(aaaa)²``.
 
 With ``repeats=Repeats.LABELED``, an edge that occurs more than once is drawn once, with a
-label such as ``×4``. A vertex alone with such an edge gets one ring for the label to
+label such as ``×4``. A vertex alone with such an edge gets one loop for the label to
 count.
 
 The vertices sit on a circle, so no three of them are on one line. The layout depends only
@@ -314,16 +315,17 @@ def single_vertex_shapes(
     at: Point
     angle: float
     at, angle = places[v]
-    if sum(e.values()) == 1:
-        radii: list[float] = [dot_radius(v) + 5 * (i + 1) for i in range(copies)]
-        rings: list[Shape] = [disc(at, radius, "mhg-edge") for radius in radii]
-        return Drawing([], rings, [], along(at, unit(angle), dot_radius(v) + 19))
+    # A loop for `a` is tinted, like every edge that is not of two vertices. The loop for
+    # `aa` is a line.
+    single: bool = sum(e.values()) == 1
+    css: str = "mhg-region" if single else "mhg-edge"
     least: float = LOOP_RADIUS + extra_radius(v)
     sizes: list[float] = [
         reserve(used, frozenset([v]), least, LOOP_STEP) for _ in range(copies)
     ]
-    loops: list[Shape] = [loop(at, angle, size, "mhg-edge") for size in sizes]
-    return Drawing([], loops, [], along(at, unit(angle), 2 * sizes[-1]))
+    loops: list[Shape] = [loop(at, angle, size, css) for size in sizes]
+    anchor: Point = along(at, unit(angle), 2 * sizes[-1]) if sizes else at
+    return Drawing(loops if single else [], [] if single else loops, [], anchor)
 
 
 def collapsed_loop(
@@ -658,7 +660,7 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
     for e, copies in counts.items():
         drawn: int = 1 if repeats is Repeats.LABELED else copies
         # The dot of a vertex stands for one `a`, unless the vertex is in another edge. A
-        # label needs a ring to count, so a labeled `a` keeps its ring.
+        # label needs a loop to count, so a labeled `a` keeps its loop.
         labeled: bool = repeats is Repeats.LABELED and copies > 1
         if sum(e.values()) == 1 and occurrences[next(iter(e))] == 1 and not labeled:
             drawn -= 1
