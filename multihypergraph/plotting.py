@@ -18,7 +18,8 @@ example, the graph ``ab,ab,bc`` is listed as ``(ab)², bc``. Exponents count onl
 an edge: the edge ``aaaa`` is written ``aaaa``, and two copies of it are ``(aaaa)²``.
 
 With ``repeats=Repeats.LABELED``, an edge that occurs more than once is drawn once, with a
-label such as ``×4``.
+label such as ``×4``. A vertex alone with such an edge gets one ring for the label to
+count.
 
 The vertices sit on a circle, so no three of them are on one line. The layout depends only
 on the graph, so the same graph gives the same SVG on every run.
@@ -656,15 +657,17 @@ def plot(g: Graph[V], *, repeats: Repeats = Repeats.SEPARATE) -> Plot:
     badges: list[Shape] = []
     for e, copies in counts.items():
         drawn: int = 1 if repeats is Repeats.LABELED else copies
-        # The dot of a vertex stands for one `a`, unless the vertex is in another edge.
-        if sum(e.values()) == 1 and occurrences[next(iter(e))] == 1:
+        # The dot of a vertex stands for one `a`, unless the vertex is in another edge. A
+        # label needs a ring to count, so a labeled `a` keeps its ring.
+        labeled: bool = repeats is Repeats.LABELED and copies > 1
+        if sum(e.values()) == 1 and occurrences[next(iter(e))] == 1 and not labeled:
             drawn -= 1
         others: list[Edge[V]] = [f for f in counts if f != e and sum(f.values()) > 2]
         drawing: Drawing = edge_shapes(e, drawn, others, places, used)
         regions += drawing.regions
         lines += drawing.lines
         marks += drawing.marks
-        if repeats is Repeats.LABELED and copies > 1:
+        if labeled:
             badges.append(badge(copies, drawing.anchor))
     dots: list[Shape] = [vertex_shape(v, places[v][0]) for v in sorted(places)]
     shapes: list[Shape] = regions + lines + marks + dots + badges

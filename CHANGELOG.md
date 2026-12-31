@@ -5,6 +5,11 @@ What changed in each release of `multihypergraph`. The format follows
 
 ## Unreleased
 
+### Fixed
+
+- With `repeats=Repeats.LABELED`, a repeated edge such as `a,a` whose vertex is in no other
+  edge is drawn as a ring with its label. It was drawn as a label without a ring.
+
 ## 0.2.5 (2026-12-28)
 
 ### Added

@@ -68,7 +68,7 @@ def test_each_kind_of_edge_has_its_shapes(
 @pytest.mark.parametrize(
     ("string", "labels", "expected"),
     [
-        ("a,a,a", 1, (1, 0, 0, 0)),
+        ("a,a,a", 1, (1, 0, 1, 0)),  # One ring for the label to count.
         ("ab,ab,ab,ab", 1, (2, 1, 0, 0)),
         ("aa,aa,aa", 1, (1, 0, 1, 0)),
         ("abc,abc,abd,abd", 2, (4, 0, 0, 2)),
