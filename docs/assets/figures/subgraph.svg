@@ -1,10 +1,10 @@
 <svg viewBox="0 0 400 196" role="img" aria-label="The graph aa,ab,bc above the graph xx,xy,yz,zw. Arrows send a to x, b to y and c to z. The edge zw is not used." xmlns="http://www.w3.org/2000/svg">
 <text x="8" y="63" text-anchor="start" class="code">aa,ab,bc</text>
 <text x="8" y="177" text-anchor="start" class="code">xx,xy,yz,zw</text>
-<path d="M130 58 C96 12 164 12 130 58" class="link"/>
+<circle cx="130" cy="39" r="19" class="link"/>
 <path d="M130 58 Q167.5 58 205 58" class="link"/>
 <path d="M205 58 Q242.5 58 280 58" class="link"/>
-<path d="M130 172 C96 126 164 126 130 172" class="link-match"/>
+<circle cx="130" cy="153" r="19" class="link-match"/>
 <path d="M130 172 Q167.5 172 205 172" class="link-match"/>
 <path d="M205 172 Q242.5 172 280 172" class="link-match"/>
 <path d="M280 172 Q317.5 172 355 172" class="link"/>
